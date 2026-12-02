@@ -1,1 +1,6 @@
 TODO.md
+tools/e2e/node_modules/
+tools/e2e/.profile/
+tools/e2e/results.json
+tools/e2e/extracted.js
+*.baiduyun.uploading.cfg

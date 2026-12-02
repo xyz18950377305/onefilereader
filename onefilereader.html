@@ -1,0 +1,3631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<!--
+	MIT License
+
+	Copyright (c) 2021 Talleyran
+
+	原项目：onefilereader — https://github.com/laughtingman/onefilereader
+	简体中文优化版维护：xyz18950377305 — https://github.com/xyz18950377305
+
+	Permission is hereby granted, free of charge, to any person obtaining a copy
+	of this software and associated documentation files (the "Software"), to deal
+	in the Software without restriction, including without limitation the rights
+	to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+	copies of the Software, and to permit persons to whom the Software is
+	furnished to do so, subject to the following conditions:
+
+	The above copyright notice and this permission notice shall be included in all
+	copies or substantial portions of the Software.
+
+	THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+	IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+	FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+	AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+	LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+	SOFTWARE.
+
+	注：以上为 MIT 许可协议原文，属于法律文本，按协议要求必须随副本保留，故不作翻译替换。
+	-->
+
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>FB2 阅读器 · 简体中文版</title>
+
+		<meta name="theme-color" content="#eee" />
+		<meta name="description" content="纯浏览器端的 FB2 电子书阅读器，支持书架、目录、书签、摘录与阅读进度同步。" />
+
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.6.9/vue.min.js" integrity="sha512-deBbW1lpMT6h3gvOzmeMPft4pf9CMGjCKc5jSNq2pMSjtkMPuELbd4N3LKXVq/t1t6qco4q3u/XguyqGqlOMjA==" crossorigin="anonymous"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.5.0/jszip.min.js" integrity="sha512-y3o0Z5TJF1UsKjs/jS2CDkeHN538bWsftxO9nctODL5W40nyXIbs0Pgyu7//icrQY9m6475gLaVr39i/uh/nLA==" crossorigin="anonymous"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+		<link rel="icon" href="data:image/svg+xml,%3C%3Fxml version='1.0' encoding='utf-8'%3F%3E%3Csvg version='1.1' id='icon' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 296.999 296.999' style='enable-background:new 0 0 296.999 296.999;' xml:space='preserve'%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Cpath d='M45.432,35.049c-0.008,0-0.017,0-0.025,0c-2.809,0-5.451,1.095-7.446,3.085c-2.017,2.012-3.128,4.691-3.128,7.543 v159.365c0,5.844,4.773,10.61,10.641,10.625c24.738,0.059,66.184,5.215,94.776,35.136V84.023c0-1.981-0.506-3.842-1.461-5.382 C115.322,40.849,70.226,35.107,45.432,35.049z'/%3E%3Cpath d='M262.167,205.042V45.676c0-2.852-1.111-5.531-3.128-7.543c-1.995-1.99-4.639-3.085-7.445-3.085c-0.009,0-0.018,0-0.026,0 c-24.793,0.059-69.889,5.801-93.357,43.593c-0.955,1.54-1.46,3.401-1.46,5.382v166.779 c28.592-29.921,70.038-35.077,94.776-35.136C257.394,215.651,262.167,210.885,262.167,205.042z'/%3E%3Cpath d='M286.373,71.801h-7.706v133.241c0,14.921-12.157,27.088-27.101,27.125c-20.983,0.05-55.581,4.153-80.084,27.344 c42.378-10.376,87.052-3.631,112.512,2.171c3.179,0.724,6.464-0.024,9.011-2.054c2.538-2.025,3.994-5.052,3.994-8.301V82.427 C297,76.568,292.232,71.801,286.373,71.801z'/%3E%3Cpath d='M18.332,205.042V71.801h-7.706C4.768,71.801,0,76.568,0,82.427v168.897c0,3.25,1.456,6.276,3.994,8.301 c2.545,2.029,5.827,2.78,9.011,2.054c25.46-5.803,70.135-12.547,112.511-2.171c-24.502-23.19-59.1-27.292-80.083-27.342 C30.49,232.13,18.332,219.963,18.332,205.042z'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E%0A" type="image/svg+xml" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Roboto:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+		<style>
+			/* ── 主题变量 ───────────────────────────────────────────────── */
+			:root {
+				--ui-font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+				--ui-mono: ui-monospace, "Cascadia Mono", Consolas, "Microsoft YaHei Mono", monospace;
+
+				--panel-w: 18rem;
+				--panel-bg: #fafafa;
+				--panel-fg: #1a1a1a;
+				--panel-fg-dim: #6b6b6b;
+				--panel-line: #e2e2e2;
+				--tab-bg: #ffffff;
+				--tab-inactive-bg: #efefef;
+				--accent: #2f6fd0;
+				--accent-soft: rgba(47, 111, 208, 0.12);
+				--danger: #c0392b;
+				--radius: 4px;
+
+				/* 阅读区由 JS 覆盖 */
+				--read-fg: #000000;
+				--read-bg: #ffffff;
+				--read-link: #00aaff;
+				--read-size: 20px;
+				--read-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+				--read-line: 1.5;
+				--read-indent: 0em;
+				--read-para: 0.5em;
+				--read-align: left;
+				--figure-bg: transparent;
+			}
+
+			.panel.dark {
+				--panel-bg: #2b2b2b;
+				--panel-fg: #e2e2e2;
+				--panel-fg-dim: #9a9a9a;
+				--panel-line: #3d3d3d;
+				--tab-bg: #232323;
+				--tab-inactive-bg: #363636;
+				--accent: #6aa9ff;
+				--accent-soft: rgba(106, 169, 255, 0.16);
+				--danger: #ff7b6b;
+			}
+
+			@font-face {
+				font-family: Fast_Sans;
+				src: url("https://born2root.github.io/Fast-Font/Fast_Sans.ttf") format("truetype");
+				font-display: swap;
+				font-weight: 400;
+				font-style: normal;
+			}
+
+			@font-face {
+				font-family: Fast_Serif;
+				src: url("https://born2root.github.io/Fast-Font/Fast_Serif.ttf") format("truetype");
+				font-display: swap;
+				font-weight: 400;
+				font-style: normal;
+			}
+
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+
+			html {
+				scroll-behavior: auto;
+			}
+
+			body {
+				margin: 0;
+				padding: 0;
+				font-family: var(--ui-font);
+				font-size: 16px;
+				overflow-x: hidden;
+				background: var(--read-bg);
+				color: var(--read-fg);
+			}
+
+			/* ── 侧栏 ───────────────────────────────────────────────────── */
+			.panel {
+				position: fixed;
+				top: 0;
+				left: calc(-1 * var(--panel-w));
+				height: 100vh;
+				width: var(--panel-w);
+				font-family: var(--ui-font);
+				background-color: var(--panel-bg);
+				color: var(--panel-fg);
+				font-size: 0.875rem;
+				transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+				display: flex;
+				flex-direction: column;
+				border-right: 1px solid var(--panel-line);
+				z-index: 60;
+				box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+			}
+
+			.panel.active {
+				box-shadow: 1px 0 12px rgba(0, 0, 0, 0.08);
+			}
+
+			.panel::after {
+				content: "";
+				position: absolute;
+				top: 0;
+				left: 100%;
+				width: 1.5rem;
+				height: 100%;
+			}
+
+			.panel:hover,
+			.panel.active {
+				left: 0;
+			}
+
+			.panel:hover + .hello,
+			.panel.active + .hello {
+				display: none;
+			}
+
+			.panel .tab {
+				display: flex;
+				flex-direction: column;
+				position: relative;
+				height: 100%;
+				overflow: hidden;
+				background-color: var(--tab-bg);
+			}
+
+			.panel .scroll {
+				overflow-y: auto;
+				overflow-x: hidden;
+				width: 100%;
+				height: 100%;
+				scrollbar-width: thin;
+			}
+
+			/* ── 标签栏 ─────────────────────────────────────────────────── */
+			.panel .tabs {
+				display: flex;
+				background-color: var(--tab-inactive-bg);
+				border-bottom: 1px solid var(--panel-line);
+				flex: 0 0 auto;
+			}
+
+			.panel .tabs input {
+				display: none;
+			}
+
+			.panel .tabs label {
+				padding: 0.55rem 0;
+				margin: 0;
+				width: 100%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				user-select: none;
+				cursor: pointer;
+				border-left: 1px solid transparent;
+				border-right: 1px solid transparent;
+				color: var(--panel-fg-dim);
+				transition: color 0.15s;
+			}
+
+			.panel .tabs label:hover {
+				color: var(--panel-fg);
+			}
+
+			.panel .tabs input:checked + label {
+				background-color: var(--tab-bg);
+				color: var(--accent);
+			}
+
+			.panel .tabs input:checked + label:not(:last-of-type) {
+				border-right-color: var(--panel-line);
+			}
+
+			.panel .tabs input:checked + label:not(:first-of-type) {
+				border-left-color: var(--panel-line);
+			}
+
+			.panel .tabs label.pin {
+				width: 2rem;
+				flex: 0 0 2rem;
+				color: var(--panel-fg-dim);
+				opacity: 0.55;
+			}
+
+			.panel .tabs input:checked + label.pin {
+				background-color: transparent !important;
+				color: var(--accent);
+				opacity: 1;
+			}
+
+			/* ── 通用控件 ───────────────────────────────────────────────── */
+			.panel .group {
+				padding: 0.6rem 0.65rem;
+				color: var(--panel-fg);
+				border-bottom: 1px solid var(--panel-line);
+			}
+
+			.panel .group:last-child {
+				border-bottom: 0;
+			}
+
+			.panel .group-title {
+				font-size: 0.75rem;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+				color: var(--panel-fg-dim);
+				margin-bottom: 0.5rem;
+			}
+
+			.panel label {
+				display: flex;
+				color: var(--panel-fg);
+				align-items: center;
+				user-select: none;
+				line-height: 1.5;
+			}
+
+			.panel label + label {
+				margin-top: 0.4rem;
+			}
+
+			.panel label > span.lbl {
+				width: 100%;
+				display: block;
+				margin-right: 0.35rem;
+				white-space: nowrap;
+			}
+
+			.panel button,
+			.panel select,
+			.panel input[type="text"] {
+				font-size: 0.8125rem;
+				font-family: inherit;
+				width: 100%;
+				height: 1.75rem;
+				outline: none;
+				box-sizing: border-box;
+				background-color: rgba(255, 255, 255, 0.6);
+				color: inherit;
+				border: 1px solid var(--panel-line);
+				border-radius: var(--radius);
+			}
+
+			.panel.dark button,
+			.panel.dark select {
+				background-color: rgba(255, 255, 255, 0.06);
+			}
+
+			.panel button {
+				cursor: pointer;
+				transition: background-color 0.15s, border-color 0.15s;
+			}
+
+			.panel button:hover {
+				border-color: var(--accent);
+				color: var(--accent);
+			}
+
+			.panel input[type="checkbox"] {
+				width: 0.9rem;
+				height: 0.9rem;
+				margin-right: 0.45rem;
+				accent-color: var(--accent);
+				flex: 0 0 auto;
+			}
+
+			.btn-group {
+				display: flex;
+				gap: 0.45rem;
+			}
+
+			.switch {
+				display: flex;
+				margin-top: 0.45rem;
+				gap: 0.35rem;
+			}
+
+			.switch input {
+				position: absolute;
+				opacity: 0;
+				pointer-events: none;
+			}
+
+			.switch label {
+				width: 100%;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				border: 1px solid var(--panel-line);
+				border-radius: var(--radius);
+				background-color: rgba(255, 255, 255, 0.6);
+				padding: 0.25rem 0;
+				color: var(--panel-fg-dim);
+				height: 1.75rem;
+				margin: 0;
+				cursor: pointer;
+			}
+
+			.panel.dark .switch label {
+				background-color: rgba(255, 255, 255, 0.06);
+			}
+
+			.switch label:hover {
+				border-color: var(--accent);
+			}
+
+			.switch input:checked + label {
+				background-color: var(--accent-soft);
+				border-color: var(--accent);
+				color: var(--accent);
+				font-weight: 700;
+			}
+
+			.icon {
+				display: inline-block;
+				width: 1em;
+				height: 1em;
+				stroke-width: 0;
+				stroke: currentColor;
+				fill: currentColor;
+				flex: 0 0 auto;
+			}
+
+			label .icon {
+				width: 1.15rem;
+				height: 1.15rem;
+				margin-right: 0.4rem;
+			}
+
+			.panel .empty {
+				color: var(--panel-fg-dim);
+				padding: 1.5rem 0.75rem;
+				text-align: center;
+				font-size: 0.8125rem;
+				display: none;
+			}
+
+			.chapters:empty + .empty,
+			.bookmarks:empty + .empty,
+			.selections:empty + .empty {
+				display: block;
+			}
+
+			/* ── 书籍信息卡 ─────────────────────────────────────────────── */
+			.bookcard {
+				display: flex;
+				gap: 0.7rem;
+				align-items: flex-start;
+			}
+
+			.bookcard .cover {
+				width: 68px;
+				height: 95px;
+				flex: 0 0 68px;
+				object-fit: cover;
+				border-radius: 3px;
+				background: rgba(128, 128, 128, 0.18);
+				box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+				display: block;
+				margin: 0;
+			}
+
+			.bookcard .cover.placeholder {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: var(--panel-fg-dim);
+			}
+
+			.bookcard .meta {
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 0.15rem;
+			}
+
+			.bookcard .name {
+				font-size: 0.9375rem;
+				font-weight: 700;
+				line-height: 1.35;
+				word-break: break-word;
+			}
+
+			.bookcard .line {
+				font-size: 0.8125rem;
+				line-height: 1.45;
+				color: var(--panel-fg-dim);
+				word-break: break-word;
+			}
+
+			.bookcard .line b,
+			.bookcard .line strong {
+				color: var(--panel-fg);
+				font-weight: 600;
+			}
+
+			.bookcard .line.series {
+				color: var(--accent);
+			}
+
+			.statusbar {
+				margin-top: 0.55rem;
+				height: 1.15rem;
+				background: rgba(128, 128, 128, 0.22);
+				border-radius: 999px;
+				overflow: hidden;
+				position: relative;
+			}
+
+			.statusbar .value {
+				height: 100%;
+				min-width: 2.6rem;
+				background: var(--accent);
+				color: #fff;
+				font-size: 0.6875rem;
+				font-variant-numeric: tabular-nums;
+				font-weight: 600;
+				display: flex;
+				align-items: center;
+				justify-content: flex-end;
+				padding-right: 0.45rem;
+				border-radius: 999px;
+				transition: width 0.12s linear;
+				white-space: nowrap;
+			}
+
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.25rem;
+				margin-top: 0.4rem;
+			}
+
+			.tag {
+				font-size: 0.6875rem;
+				line-height: 1.4;
+				padding: 0.05rem 0.4rem;
+				border-radius: 999px;
+				background: var(--accent-soft);
+				color: var(--accent);
+				white-space: nowrap;
+			}
+
+			details.block {
+				border: 1px solid var(--panel-line);
+				border-radius: var(--radius);
+				padding: 0;
+				overflow: hidden;
+			}
+
+			details.block > summary {
+				cursor: pointer;
+				padding: 0.45rem 0.6rem;
+				font-size: 0.8125rem;
+				font-weight: 600;
+				color: var(--panel-fg);
+				list-style: none;
+				user-select: none;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+			}
+
+			details.block > summary::-webkit-details-marker {
+				display: none;
+			}
+
+			details.block > summary::after {
+				content: "▾";
+				color: var(--panel-fg-dim);
+				font-size: 0.7rem;
+				transition: transform 0.15s;
+			}
+
+			details.block[open] > summary::after {
+				transform: rotate(180deg);
+			}
+
+			details.block > .inner {
+				padding: 0 0.6rem 0.6rem;
+				border-top: 1px solid var(--panel-line);
+			}
+
+			.panel .annotation {
+				font-size: 0.8125rem;
+				line-height: 1.6;
+				color: var(--panel-fg-dim);
+				max-height: 14rem;
+				overflow-y: auto;
+				scrollbar-width: thin;
+			}
+
+			.panel .annotation p {
+				margin: 0.35rem 0;
+				text-indent: 0;
+			}
+
+			.panel .annotation .title {
+				font-size: 0.9375rem;
+				font-weight: 700;
+				margin: 0.55rem 0 0.25rem;
+			}
+
+			.info-table {
+				width: 100%;
+				border-collapse: collapse;
+				font-size: 0.8125rem;
+			}
+
+			.info-table th,
+			.info-table td {
+				text-align: left;
+				padding: 0.22rem 0;
+				vertical-align: top;
+				line-height: 1.5;
+			}
+
+			.info-table th {
+				font-weight: 500;
+				color: var(--panel-fg-dim);
+				white-space: nowrap;
+				padding-right: 0.6rem;
+				width: 4.6rem;
+			}
+
+			.info-table td {
+				color: var(--panel-fg);
+				word-break: break-word;
+			}
+
+			.info-table td.mono {
+				font-family: var(--ui-mono);
+				font-size: 0.75rem;
+			}
+
+			/* ── 目录 / 书签 / 摘录 列表 ─────────────────────────────── */
+			.panel .chapters,
+			.panel .bookmarks,
+			.panel .selections {
+				padding: 0;
+				margin: 0;
+			}
+
+			.panel .chapter,
+			.panel .bookmark,
+			.panel .selection {
+				list-style: none;
+				display: flex;
+				cursor: pointer;
+				color: var(--panel-fg);
+				user-select: none;
+				padding: 0.4rem 0.65rem;
+				font-size: 0.8125rem;
+				line-height: 1.45;
+				border-bottom: 1px solid var(--panel-line);
+				transition: background-color 0.12s;
+			}
+
+			.panel .chapter:hover,
+			.panel .bookmark:hover,
+			.panel .selection:hover {
+				background-color: var(--accent-soft);
+			}
+
+			.panel .chapter.active {
+				background-color: var(--accent-soft);
+				color: var(--accent);
+				font-weight: 700;
+				box-shadow: inset 3px 0 0 var(--accent);
+			}
+
+			.panel .chapter .indent {
+				flex: 0 0 auto;
+			}
+
+			.panel .chapter .text {
+				min-width: 0;
+				word-break: break-word;
+			}
+
+			.panel .bookmark .num {
+				margin-left: auto;
+				padding-left: 0.6rem;
+				color: var(--panel-fg-dim);
+				font-variant-numeric: tabular-nums;
+				font-size: 0.75rem;
+				align-self: center;
+				white-space: nowrap;
+			}
+
+			.remBtn {
+				width: auto !important;
+				height: auto !important;
+				min-width: 1.3rem;
+				border: 0 !important;
+				background: transparent !important;
+				color: var(--panel-fg-dim) !important;
+				font-size: 1rem;
+				line-height: 1;
+				margin-right: 0.45rem;
+				padding: 0 0.15rem !important;
+				flex: 0 0 auto;
+				cursor: pointer;
+			}
+
+			.remBtn:hover {
+				color: var(--danger) !important;
+			}
+
+			/* ── 书架列表 ───────────────────────────────────────────────── */
+			.shelf {
+				padding: 0;
+				margin: 0;
+			}
+
+			.shelf li {
+				display: flex;
+				align-items: center;
+				padding: 0.45rem 0.65rem;
+				cursor: pointer;
+				border-bottom: 1px solid var(--panel-line);
+				transition: background-color 0.12s;
+			}
+
+			.shelf li:hover {
+				background-color: var(--accent-soft);
+			}
+
+			.shelf li.current {
+				box-shadow: inset 3px 0 0 var(--accent);
+				background-color: var(--accent-soft);
+			}
+
+			.shelf img {
+				width: 34px;
+				height: 48px;
+				flex: 0 0 34px;
+				object-fit: cover;
+				margin-right: 0.55rem;
+				background: rgba(128, 128, 128, 0.18);
+				border-radius: 2px;
+			}
+
+			.shelf .txt {
+				flex: 1;
+				min-width: 0;
+			}
+
+			.shelf .t {
+				font-size: 0.8125rem;
+				font-weight: 700;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.shelf .a {
+				font-size: 0.75rem;
+				color: var(--panel-fg-dim);
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.shelf .pct {
+				font-size: 0.6875rem;
+				color: var(--accent);
+				font-variant-numeric: tabular-nums;
+			}
+
+			/* ── 关于 ───────────────────────────────────────────────────── */
+			.about {
+				font-size: 0.75rem;
+				line-height: 1.7;
+				color: var(--panel-fg-dim);
+			}
+
+			.about .app-name {
+				font-size: 0.9375rem;
+				font-weight: 700;
+				color: var(--panel-fg);
+				margin-bottom: 0.15rem;
+			}
+
+			.about .ver {
+				font-family: var(--ui-mono);
+				font-size: 0.6875rem;
+				color: var(--accent);
+				background: var(--accent-soft);
+				border-radius: 3px;
+				padding: 0 0.25rem;
+			}
+
+			.about dl {
+				margin: 0.55rem 0 0;
+				display: grid;
+				grid-template-columns: 4.6rem 1fr;
+				gap: 0.2rem 0.5rem;
+			}
+
+			.about dt {
+				color: var(--panel-fg-dim);
+			}
+
+			.about dd {
+				margin: 0;
+				color: var(--panel-fg);
+				word-break: break-all;
+			}
+
+			.about a {
+				color: var(--accent);
+				text-decoration: none;
+			}
+
+			.about a:hover {
+				text-decoration: underline;
+			}
+
+			.about .note {
+				margin-top: 0.6rem;
+				padding-top: 0.55rem;
+				border-top: 1px dashed var(--panel-line);
+				font-size: 0.6875rem;
+				line-height: 1.6;
+			}
+
+			.panel .license-text {
+				white-space: pre-wrap;
+				font-family: var(--ui-mono);
+				font-size: 0.625rem;
+				line-height: 1.55;
+				max-height: 12rem;
+				overflow: auto;
+				color: var(--panel-fg-dim);
+				margin: 0.5rem 0 0;
+			}
+
+			/* ── 阅读区 ─────────────────────────────────────────────────── */
+			.book {
+				min-height: 100vh;
+				font-size: var(--read-size);
+				font-family: var(--read-family);
+				color: var(--read-fg);
+				background: var(--read-bg);
+				line-height: var(--read-line);
+			}
+
+			.page {
+				max-width: 40em;
+				margin: 0 auto;
+				padding: 2em 2rem 4em 0.5rem;
+				transition: padding-left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+				text-align: var(--read-align);
+			}
+
+			.page.left {
+				padding-left: 19rem;
+			}
+
+			.page .body {
+				padding: 0.2em;
+			}
+
+			.page p {
+				margin: var(--read-para) 0;
+				text-indent: var(--read-indent);
+			}
+
+			.page .body section > p {
+				text-indent: var(--read-indent);
+			}
+
+			.page img {
+				display: block;
+				margin: 0 auto;
+				max-width: 100%;
+				height: auto;
+			}
+
+			.page picture {
+				background-color: var(--figure-bg);
+			}
+
+			.page figure,
+			.page picture.bg {
+				display: block;
+				margin: 1em auto;
+				width: max-content;
+				max-width: 100%;
+				background-color: var(--figure-bg);
+			}
+
+			.page .title {
+				font-weight: 700;
+				margin: 2em 0 1rem;
+				text-rendering: optimizeLegibility;
+				font-kerning: normal;
+				text-indent: 0;
+			}
+
+			.page .title p {
+				font-size: 2em;
+				text-indent: 0;
+				text-align: left;
+				margin: 0.2em 0;
+			}
+
+			.page .title p + p {
+				font-size: 1.5em;
+			}
+
+			.page .subtitle {
+				text-align: center;
+				font-weight: 600;
+				text-indent: 0;
+			}
+
+			.page .epigraph {
+				max-width: 60%;
+				margin-left: auto;
+				text-indent: 0;
+			}
+
+			.page blockquote {
+				border-left: 0.4em solid var(--read-fg);
+				padding-left: 1em;
+				margin: 1em 0;
+			}
+
+			.page .poem,
+			.page .stanza {
+				margin: 1em 0;
+			}
+
+			.page .poem p,
+			.page .stanza p {
+				text-indent: 0;
+			}
+
+			.page a {
+				color: var(--read-link);
+				text-decoration: none;
+			}
+
+			.page a:hover {
+				text-decoration: underline;
+			}
+
+			.page .annotation {
+				font-size: 0.8125em;
+				opacity: 0.85;
+			}
+
+			.page .line {
+				height: 1em;
+			}
+
+			.page p.mark {
+				position: relative;
+			}
+
+			.page p.mark::before {
+				position: sticky;
+				float: right;
+				content: "";
+				border: 12px solid currentColor;
+				border-bottom-color: transparent;
+				height: 0.5rem;
+				margin-right: -2rem;
+				margin-bottom: -0.5rem;
+				top: 0.5em;
+				left: 100%;
+				opacity: 0;
+				transition: opacity 0.2s;
+				pointer-events: none;
+			}
+
+			.page p.mark.checked::before {
+				opacity: 1;
+			}
+
+			.page .dialogue.merged {
+				margin-top: calc(-1 * var(--read-para));
+			}
+
+			.page ::selection,
+			.notes ::selection {
+				background-color: var(--read-fg);
+				color: var(--read-bg);
+			}
+
+			.selectBtn {
+				position: absolute;
+				margin-left: 0.5rem;
+				width: auto !important;
+				height: auto !important;
+				border: 0;
+				background: transparent;
+				color: var(--read-link);
+				cursor: pointer;
+				padding: 0;
+			}
+
+			/* 摘录高亮 */
+			.page mark,
+			.notes mark {
+				color: var(--read-bg);
+				background-color: var(--read-fg);
+				border-radius: 2px;
+			}
+
+			/* ── 加载 / 欢迎 / 提示 ─────────────────────────────────────── */
+			.loading {
+				font-size: 0.875rem;
+				font-family: var(--ui-font);
+				position: fixed;
+				inset: 0;
+				margin: auto;
+				width: 100%;
+				height: 100vh;
+				padding-top: 5rem;
+				text-align: center;
+				display: flex;
+				align-items: flex-start;
+				justify-content: center;
+				gap: 0.6rem;
+				background-color: var(--read-bg);
+				color: var(--read-fg);
+				z-index: 30;
+				transition: padding-left 0.28s;
+			}
+
+			.loading.left {
+				padding-left: 19rem;
+			}
+
+			.loading svg {
+				animation: rotation 2s infinite linear;
+				width: 1.15rem;
+				height: 1.15rem;
+				margin-top: 0.1rem;
+			}
+
+			@keyframes rotation {
+				from {
+					transform: rotate(0deg);
+				}
+
+				to {
+					transform: rotate(359deg);
+				}
+			}
+
+			.hello {
+				padding: 3rem 1.5rem;
+				font-size: 0.875rem;
+				color: var(--panel-fg-dim);
+				max-width: 30rem;
+				margin: 0 auto;
+				line-height: 1.8;
+			}
+
+			.hello .big {
+				font-size: 1.05rem;
+				font-weight: 700;
+				color: var(--read-fg);
+				margin-bottom: 0.5rem;
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+			}
+
+			.hello .big svg {
+				width: 1.6rem;
+				height: 1.6rem;
+			}
+
+			.hello kbd {
+				font-family: var(--ui-mono);
+				font-size: 0.75rem;
+				border: 1px solid var(--panel-line);
+				border-bottom-width: 2px;
+				border-radius: 3px;
+				padding: 0 0.25rem;
+			}
+
+			/* ── 注释面板 ───────────────────────────────────────────────── */
+			.notes {
+				position: fixed;
+				max-width: 42em;
+				height: 30vh;
+				left: 0;
+				right: 0;
+				bottom: -31vh;
+				margin: 0 auto;
+				transition: bottom 0.28s, left 0.28s;
+				border-top: 1px solid var(--read-fg);
+				background-color: var(--read-bg);
+				z-index: 55;
+				box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.12);
+			}
+
+			.notes .scroll {
+				height: 100%;
+				overflow-y: auto;
+				padding: 0.5rem 2.2rem 0.5rem 0.75rem;
+				font-size: 0.8125em;
+			}
+
+			.notes.show {
+				bottom: 0;
+			}
+
+			.notes.left {
+				left: 19rem;
+			}
+
+			.notes .close {
+				border: 0 !important;
+				background-color: transparent !important;
+				color: currentColor;
+				position: absolute;
+				right: 0.3rem;
+				top: 0;
+				width: 1.8rem !important;
+				height: 1.8rem !important;
+				cursor: pointer;
+				font-size: 1.25rem;
+				line-height: 1 !important;
+				z-index: 2;
+			}
+
+			.notes .title {
+				font-weight: 700;
+				margin: 0.5em 0;
+			}
+
+			.notes p {
+				margin: 0.35em 0;
+				text-indent: 0;
+			}
+
+			/* ── 轻提示 ─────────────────────────────────────────────────── */
+			.toast {
+				position: fixed;
+				left: 50%;
+				bottom: 2rem;
+				transform: translateX(-50%) translateY(0.5rem);
+				background: rgba(30, 30, 30, 0.92);
+				color: #fff;
+				font-family: var(--ui-font);
+				font-size: 0.8125rem;
+				line-height: 1.5;
+				padding: 0.55rem 1rem;
+				border-radius: 6px;
+				z-index: 200;
+				opacity: 0;
+				pointer-events: none;
+				transition: opacity 0.22s, transform 0.22s;
+				max-width: min(26rem, 88vw);
+				text-align: center;
+			}
+
+			.toast.show {
+				opacity: 1;
+				transform: translateX(-50%) translateY(0);
+			}
+
+			.toast.warn {
+				background: rgba(176, 60, 45, 0.95);
+			}
+
+			/* ── 滚动条 ─────────────────────────────────────────────────── */
+			.scroll::-webkit-scrollbar,
+			body::-webkit-scrollbar,
+			.notes .scroll::-webkit-scrollbar {
+				width: 0.4rem;
+			}
+
+			.scroll::-webkit-scrollbar-track {
+				background: rgba(0, 0, 0, 0.08);
+			}
+
+			.scroll::-webkit-scrollbar-thumb {
+				background-color: rgba(0, 0, 0, 0.28);
+				border-radius: 20px;
+			}
+
+			body::-webkit-scrollbar-track {
+				background: var(--read-bg);
+			}
+
+			body::-webkit-scrollbar-thumb {
+				background-color: var(--read-fg);
+				border-radius: 20px;
+				opacity: 0.4;
+			}
+
+			/* ── 响应式 ─────────────────────────────────────────────────── */
+			@media (max-width: 720px) {
+				:root {
+					--panel-w: 15.5rem;
+				}
+
+				.page {
+					padding: 1.5em 1rem 4em 0.75rem;
+				}
+
+				.page.left {
+					padding-left: 1rem;
+				}
+
+				.loading.left {
+					padding-left: 0;
+				}
+
+				.notes.left {
+					left: 0;
+				}
+			}
+
+			@media print {
+				.panel,
+				.notes,
+				.toast,
+				.loading {
+					display: none !important;
+				}
+
+				.page {
+					padding-left: 0 !important;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<svg style="display: none" aria-hidden="true">
+			<symbol id="icon-settings" viewBox="0 0 32 32">
+				<path d="M29.181 19.070c-1.679-2.908-0.669-6.634 2.255-8.328l-3.145-5.447c-0.898 0.527-1.943 0.829-3.058 0.829-3.361 0-6.085-2.742-6.085-6.125h-6.289c0.008 1.044-0.252 2.103-0.811 3.070-1.679 2.908-5.411 3.897-8.339 2.211l-3.144 5.447c0.905 0.515 1.689 1.268 2.246 2.234 1.676 2.903 0.672 6.623-2.241 8.319l3.145 5.447c0.895-0.522 1.935-0.82 3.044-0.82 3.35 0 6.067 2.725 6.084 6.092h6.289c-0.003-1.034 0.259-2.080 0.811-3.038 1.676-2.903 5.399-3.894 8.325-2.219l3.145-5.447c-0.899-0.515-1.678-1.266-2.232-2.226zM16 22.479c-3.578 0-6.479-2.901-6.479-6.479s2.901-6.479 6.479-6.479c3.578 0 6.479 2.901 6.479 6.479s-2.901 6.479-6.479 6.479z"></path>
+			</symbol>
+			<symbol id="icon-book" viewBox="0 0 32 32">
+				<path d="M28 4v26h-21c-1.657 0-3-1.343-3-3s1.343-3 3-3h19v-24h-20c-2.2 0-4 1.8-4 4v24c0 2.2 1.8 4 4 4h24v-28h-2z"></path>
+				<path d="M7.002 26v0c-0.001 0-0.001 0-0.002 0-0.552 0-1 0.448-1 1s0.448 1 1 1c0.001 0 0.001-0 0.002-0v0h18.997v-2h-18.997z"></path>
+			</symbol>
+			<symbol id="icon-list" viewBox="0 0 32 32">
+				<path d="M0 0h8v8h-8zM12 2h20v4h-20zM0 12h8v8h-8zM12 14h20v4h-20zM0 24h8v8h-8zM12 26h20v4h-20z"></path>
+			</symbol>
+			<symbol id="icon-pin" viewBox="0 0 20 20">
+				<path d="M11 12h6v-1l-3-1v-8l3-1v-1h-14v1l3 1v8l-3 1v1h6v7l1 1 1-1v-7z"></path>
+			</symbol>
+			<symbol id="icon-spinner" viewBox="0 0 32 32">
+				<path d="M32 16c-0.040-2.089-0.493-4.172-1.331-6.077-0.834-1.906-2.046-3.633-3.533-5.060-1.486-1.428-3.248-2.557-5.156-3.302-1.906-0.748-3.956-1.105-5.981-1.061-2.025 0.040-4.042 0.48-5.885 1.292-1.845 0.809-3.517 1.983-4.898 3.424s-2.474 3.147-3.193 4.994c-0.722 1.846-1.067 3.829-1.023 5.79 0.040 1.961 0.468 3.911 1.254 5.694 0.784 1.784 1.921 3.401 3.316 4.736 1.394 1.336 3.046 2.391 4.832 3.085 1.785 0.697 3.701 1.028 5.598 0.985 1.897-0.040 3.78-0.455 5.502-1.216 1.723-0.759 3.285-1.859 4.574-3.208 1.29-1.348 2.308-2.945 2.977-4.67 0.407-1.046 0.684-2.137 0.829-3.244 0.039 0.002 0.078 0.004 0.118 0.004 1.105 0 2-0.895 2-2 0-0.056-0.003-0.112-0.007-0.167h0.007zM28.822 21.311c-0.733 1.663-1.796 3.169-3.099 4.412s-2.844 2.225-4.508 2.868c-1.663 0.646-3.447 0.952-5.215 0.909-1.769-0.041-3.519-0.429-5.119-1.14-1.602-0.708-3.053-1.734-4.25-2.991s-2.141-2.743-2.76-4.346c-0.621-1.603-0.913-3.319-0.871-5.024 0.041-1.705 0.417-3.388 1.102-4.928 0.683-1.541 1.672-2.937 2.883-4.088s2.642-2.058 4.184-2.652c1.542-0.596 3.192-0.875 4.832-0.833 1.641 0.041 3.257 0.404 4.736 1.064 1.48 0.658 2.82 1.609 3.926 2.774s1.975 2.54 2.543 4.021c0.57 1.481 0.837 3.064 0.794 4.641h0.007c-0.005 0.055-0.007 0.11-0.007 0.167 0 1.032 0.781 1.88 1.784 1.988-0.195 1.088-0.517 2.151-0.962 3.156z"></path>
+			</symbol>
+			<symbol id="icon-bookmark" viewBox="0 0 24 24">
+				<path d="M17.016 3q0.797 0 1.383 0.609t0.586 1.406v15.984l-6.984-3-6.984 3v-15.984q0-0.797 0.586-1.406t1.383-0.609h10.031z"></path>
+			</symbol>
+			<symbol id="icon-palette" viewBox="0 0 24 24">
+				<path d="M17.484 12q0.609 0 1.055-0.422t0.445-1.078-0.445-1.078-1.055-0.422-1.055 0.422-0.445 1.078 0.445 1.078 1.055 0.422zM14.484 8.016q0.609 0 1.055-0.445t0.445-1.055-0.445-1.055-1.055-0.445-1.055 0.445-0.445 1.055 0.445 1.055 1.055 0.445zM9.516 8.016q0.609 0 1.055-0.445t0.445-1.055-0.445-1.055-1.055-0.445-1.055 0.445-0.445 1.055 0.445 1.055 1.055 0.445zM6.516 12q0.609 0 1.055-0.422t0.445-1.078-0.445-1.078-1.055-0.422-1.055 0.422-0.445 1.078 0.445 1.078 1.055 0.422zM12 3q3.703 0 6.352 2.344t2.648 5.672q0 2.063-1.477 3.516t-3.539 1.453h-1.734q-0.656 0-1.078 0.445t-0.422 1.055q0 0.516 0.375 0.984t0.375 1.031q0 0.656-0.422 1.078t-1.078 0.422q-3.75 0-6.375-2.625t-2.625-6.375 2.625-6.375 6.375-2.625z"></path>
+			</symbol>
+			<symbol id="icon-font" viewBox="0 0 32 32">
+				<path d="M24.987 0.506c-2.829 0-4.644-0.506-7.558-0.506-9.415 0-13.806 5.362-13.806 10.809 0 3.209 1.52 4.264 4.518 4.264-0.211-0.464-0.591-0.971-0.591-3.251 0-6.375 2.406-8.233 5.489-8.36 0 0-2.529 24.793-9.868 27.767v0.771h9.894l3.376-16h6.183l1.377-4h-6.716l1.623-7.693c1.858 0.38 3.673 0.76 5.235 0.76 1.942 0 3.715-0.591 4.686-5.066-1.182 0.38-2.449 0.506-3.842 0.506z"></path>
+			</symbol>
+			<symbol id="icon-font-size" viewBox="0 0 32 32">
+				<path d="M28 24h4l-5 6-5-6h4v-16h-4l5-6 5 6h-4zM20 2v8l-2-4h-6v22h4v2h-12v-2h4v-22h-6l-2 4v-8z"></path>
+			</symbol>
+			<symbol id="icon-link-color" viewBox="0 0 24 24">
+				<path d="M0 20.016h24v3.984h-24z"></path>
+				<path d="M10.796 10.722c-0.217 0-0.433-0.085-0.598-0.254-1.548-1.584-1.548-4.161 0-5.746l3.125-3.197c0.75-0.767 1.747-1.19 2.808-1.19s2.058 0.423 2.808 1.19c1.548 1.584 1.548 4.161 0 5.746l-1.429 1.462c-0.331 0.338-0.866 0.338-1.197 0s-0.331-0.886 0-1.224l1.429-1.462c0.888-0.909 0.888-2.388 0-3.297-0.43-0.44-1.003-0.683-1.611-0.683s-1.181 0.242-1.611 0.683l-3.125 3.197c-0.888 0.909-0.888 2.388 0 3.297 0.331 0.338 0.331 0.886 0 1.224-0.165 0.169-0.382 0.254-0.598 0.254z"></path>
+				<path d="M7.798 16.987c-1.061 0-2.058-0.423-2.808-1.19-1.548-1.584-1.548-4.161 0-5.746l1.429-1.462c0.331-0.338 0.867-0.338 1.197 0s0.331 0.886 0 1.224l-1.429 1.462c-0.888 0.909-0.888 2.388 0 3.297 0.43 0.44 1.003 0.683 1.611 0.683s1.181-0.242 1.611-0.683l3.125-3.197c0.888-0.909 0.888-2.388 0-3.297-0.331-0.338-0.331-0.886 0-1.224s0.866-0.338 1.197 0c1.548 1.584 1.548 4.161 0 5.746l-3.125 3.197c-0.75 0.767-1.747 1.19-2.808 1.19z"></path>
+			</symbol>
+			<symbol id="icon-text-color" viewBox="0 0 24 24">
+				<path d="M0 20.016h24v3.984h-24z"></path>
+				<path d="M20.368 0.159v6.695l-1.674-3.347h-5.021v11.716h3.347v1.674h-10.042v-1.674h3.347v-11.716h-5.021l-1.674 3.347v-6.695z"></path>
+			</symbol>
+			<symbol id="icon-bg-color" viewBox="0 0 24 24">
+				<path d="M0 20.016h24v3.984h-24v-3.984zM18.984 11.484q2.016 2.203 2.016 3.516 0 0.797-0.609 1.406t-1.406 0.609-1.383-0.609-0.586-1.406q0-0.563 0.492-1.453t0.961-1.453zM5.203 9.984h9.609l-4.828-4.781zM16.547 8.953q0.469 0.469 0.469 1.078t-0.469 1.031l-5.484 5.484q-0.469 0.469-1.078 0.469-0.563 0-1.031-0.469l-5.531-5.484q-0.422-0.422-0.422-1.078 0-0.609 0.422-1.031l5.156-5.156-2.391-2.391 1.453-1.406z"></path>
+			</symbol>
+			<symbol id="icon-text-indent" viewBox="0 0 32 32">
+				<path d="M7.201 6.091h22.151v2.373h-22.151v-2.373z"></path>
+				<path d="M2.422 11.967h26.93v2.373h-26.93v-2.373z"></path>
+				<path d="M7.201 17.844h22.151v2.373h-22.151v-2.373z"></path>
+				<path d="M2.422 23.72h26.93v2.373h-26.93v-2.373z"></path>
+			</symbol>
+			<symbol id="icon-para-indent" viewBox="0 0 32 32">
+				<path d="M2.375 4.091h26.977v2.373h-26.977v-2.373z"></path>
+				<path d="M2.422 9.967h26.93v2.373h-26.93v-2.373z"></path>
+				<path d="M2.415 19.844h26.937v2.373h-26.937v-2.373z"></path>
+				<path d="M2.422 25.72h26.93v2.373h-26.93v-2.373z"></path>
+			</symbol>
+			<symbol id="icon-align-justify" viewBox="0 0 32 32">
+				<path d="M2.375 4.091h26.977v2.373h-26.977v-2.373z"></path>
+				<path d="M2.422 11.3h26.93v2.373h-26.93v-2.373z"></path>
+				<path d="M2.415 18.51h26.937v2.373h-26.937v-2.373z"></path>
+				<path d="M2.422 25.72h26.93v2.373h-26.93v-2.373z"></path>
+			</symbol>
+			<symbol id="icon-align-left" viewBox="0 0 32 32">
+				<path d="M2.375 4.091h26.977v2.373h-26.977v-2.373z"></path>
+				<path d="M2.422 11.3h19.714v2.373h-19.714v-2.373z"></path>
+				<path d="M2.415 18.51h23.581v2.373h-23.581v-2.373z"></path>
+				<path d="M2.422 25.72h26.93v2.373h-26.93v-2.373z"></path>
+			</symbol>
+			<symbol id="icon-highlight" viewBox="0 0 32 32">
+				<path d="M29.333 26.667l-2.667 2.667h-17.333l2.667-2.667h17.333zM6.573 21.521l3.906 3.906-3.813 1.906-2.667 0.667 0.667-2.667 1.906-3.813zM7.819 14.766l9.44 9.44-0.323 0.332-0.367-0.018-0.385-0.006c-0.655 0-1.383 0.051-2.184 0.153l-0.502 0.070-0.49 0.081-0.469 0.087-0.577 0.119-4.902-4.902c0.097-0.392 0.196-0.878 0.274-1.455 0.158-1.171 0.216-2.356 0.174-3.556l0.207-0.233 0.104-0.111zM21.645 2.81l7.542 7.542-1.127 1.453-2.035 2.594-1.194 1.498-1.063 1.313-0.712 0.863-0.835 0.989-0.541 0.62-0.468 0.516-0.395 0.412-0.937 0.927-1.691 1.716-9.441-9.441 0.16-0.164 2.366-2.352 0.729-0.7 0.811-0.743 0.707-0.625 0.76-0.652 0.812-0.68 0.864-0.707 0.916-0.734 1.473-1.153 1.047-0.803 1.099-0.83 1.152-0.858z"></path>
+			</symbol>
+			<symbol id="icon-line-indent" viewBox="0 0 24 24">
+				<path d="M9.984 12.984v-1.969h12v1.969h-12zM9.984 18.984v-1.969h12v1.969h-12zM9.984 5.016h12v1.969h-12v-1.969zM6 6.984v10.031h2.484l-3.469 3.469-3.516-3.469h2.484v-10.031h-2.484l3.516-3.469 3.469 3.469h-2.484z"></path>
+			</symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24">
+				<path d="M21.996 12.882c0.022-0.233-0.038-0.476-0.188-0.681-0.325-0.446-0.951-0.544-1.397-0.219-0.95 0.693-2.060 1.086-3.188 1.162-1.368 0.092-2.765-0.283-3.95-1.158-1.333-0.985-2.139-2.415-2.367-3.935s0.124-3.124 1.109-4.456c0.142-0.191 0.216-0.435 0.191-0.691-0.053-0.55-0.542-0.952-1.092-0.898-2.258 0.22-4.314 1.18-5.895 2.651-1.736 1.615-2.902 3.847-3.137 6.386-0.254 2.749 0.631 5.343 2.266 7.311s4.022 3.313 6.772 3.567 5.343-0.631 7.311-2.266 3.313-4.022 3.567-6.772zM19.567 14.674c-0.49 1.363-1.335 2.543-2.416 3.441-1.576 1.309-3.648 2.016-5.848 1.813s-4.108-1.278-5.417-2.854-2.016-3.648-1.813-5.848c0.187-2.032 1.117-3.814 2.507-5.106 0.782-0.728 1.71-1.3 2.731-1.672-0.456 1.264-0.577 2.606-0.384 3.899 0.303 2.023 1.38 3.934 3.156 5.247 1.578 1.167 3.448 1.668 5.272 1.545 0.752-0.050 1.496-0.207 2.21-0.465z"></path>
+			</symbol>
+		</svg>
+
+		<div id="app">
+			<div class="book">
+				<aside class="panel" :class="{ active: options.pin, dark: options.dark }">
+					<div class="tabs">
+						<input type="radio" value="1" v-model.number="options.tab" id="tab1" /><label for="tab1" title="书架">
+							<svg class="icon"><use xlink:href="#icon-book"></use></svg>
+						</label>
+						<input type="radio" value="2" v-model.number="options.tab" id="tab2" /><label for="tab2" title="目录">
+							<svg class="icon"><use xlink:href="#icon-list"></use></svg>
+						</label>
+						<input type="radio" value="3" v-model.number="options.tab" id="tab3" /><label for="tab3" title="书签">
+							<svg class="icon"><use xlink:href="#icon-bookmark"></use></svg>
+						</label>
+						<input type="radio" value="5" v-model.number="options.tab" id="tab5" /><label for="tab5" title="摘录">
+							<svg class="icon"><use xlink:href="#icon-highlight"></use></svg>
+						</label>
+						<input type="radio" value="4" v-model.number="options.tab" id="tab4" /><label for="tab4" title="设置">
+							<svg class="icon"><use xlink:href="#icon-settings"></use></svg>
+						</label>
+						<input type="checkbox" v-model="options.pin" id="pin" /><label class="pin" for="pin" title="固定侧栏">
+							<svg class="icon icon-pin"><use xlink:href="#icon-pin"></use></svg>
+						</label>
+					</div>
+
+					<!-- ── 书架 ─────────────────────────────────────────── -->
+					<div v-show="options.tab === 1" class="tab">
+						<div class="group btn-group">
+							<button class="btn" @click="open" title="打开 FB2 文件">打开书籍</button>
+						</div>
+
+						<div class="scroll">
+							<template v-if="book.hash">
+								<div class="group">
+									<div class="bookcard">
+										<img v-if="book.cover" class="cover" :src="book.cover" :alt="book.title + ' 封面'" />
+										<div v-else class="cover placeholder"><svg class="icon"><use xlink:href="#icon-book"></use></svg></div>
+										<div class="meta">
+											<div class="name">{{ book.title || '未命名书籍' }}</div>
+											<div class="line" v-if="book.authorText"><b>{{ book.authorText }}</b></div>
+											<div class="line" v-else>作者不详</div>
+											<div class="line series" v-if="book.series">{{ book.series }}</div>
+											<div class="line" v-if="book.translatorText">译者：{{ book.translatorText }}</div>
+											<div class="line" v-if="pubLine">{{ pubLine }}</div>
+										</div>
+									</div>
+									<div class="tags" v-if="book.genres.length">
+										<span class="tag" v-for="g in book.genres" :key="g.code" :title="g.code">{{ g.label }}</span>
+									</div>
+									<div class="statusbar" :title="'阅读进度 ' + percentText + '%'">
+										<div class="value" :style="{ width: percentBarWidth }">{{ percentText }}%</div>
+									</div>
+								</div>
+
+								<div class="group" v-if="book.annotation">
+									<details class="block" open>
+										<summary>内容简介</summary>
+										<div class="inner">
+											<div class="annotation" v-html="book.annotation"></div>
+										</div>
+									</details>
+								</div>
+
+								<div class="group">
+									<details class="block">
+										<summary>书籍详情</summary>
+										<div class="inner">
+											<table class="info-table">
+												<tr v-if="book.authorText"><th>作者</th><td>{{ book.authorText }}</td></tr>
+												<tr v-if="book.translatorText"><th>译者</th><td>{{ book.translatorText }}</td></tr>
+												<tr v-if="book.series"><th>系列</th><td>{{ book.series }}</td></tr>
+												<tr v-if="book.publisher"><th>出版社</th><td>{{ book.publisher }}</td></tr>
+												<tr v-if="book.city"><th>出版城市</th><td>{{ book.city }}</td></tr>
+												<tr v-if="book.year"><th>出版年份</th><td>{{ book.year }}</td></tr>
+												<tr v-if="book.isbn"><th>ISBN</th><td class="mono">{{ book.isbn }}</td></tr>
+												<tr v-if="book.langLabel"><th>语言</th><td>{{ book.langLabel }}</td></tr>
+												<tr v-if="book.genres.length"><th>体裁</th><td>{{ genreText }}</td></tr>
+												<tr v-if="book.keywords"><th>关键词</th><td>{{ book.keywords }}</td></tr>
+												<tr v-if="book.docId"><th>文档编号</th><td class="mono">{{ book.docId }}</td></tr>
+												<tr v-if="book.docVersion"><th>文档版本</th><td>{{ book.docVersion }}</td></tr>
+												<tr v-if="book.docDate"><th>更新时间</th><td>{{ book.docDate }}</td></tr>
+												<tr v-if="book.charCount"><th>字数</th><td>约 {{ book.charCount }} 字</td></tr>
+												<tr v-if="book.chapterCount"><th>章节数</th><td>{{ book.chapterCount }} 章</td></tr>
+											</table>
+										</div>
+									</details>
+								</div>
+							</template>
+
+							<div class="group" v-if="library.length">
+								<div class="group-title">书架（{{ library.length }} 本）</div>
+								<ul class="shelf">
+									<li v-for="item in library" :key="item.hash" :class="{ current: item.hash === book.hash }" @click="loadBook(item.hash)">
+										<img v-if="item.cover" :src="item.cover" alt="" />
+										<div class="txt">
+											<div class="t">{{ item.title || '未命名书籍' }}</div>
+											<div class="a">{{ item.author || '作者不详' }}</div>
+										</div>
+										<span class="pct" v-if="item.percent != null">{{ item.percent }}%</span>
+										<button class="remBtn" @click.stop="removeBook(item.hash)" title="从书架移除">&times;</button>
+									</li>
+								</ul>
+							</div>
+
+							<div class="group" v-if="!library.length && !book.hash">
+								<div class="empty" style="display: block">书架还是空的，点击上方「打开书籍」导入 FB2 文件。</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- ── 目录 ─────────────────────────────────────────── -->
+					<div v-show="options.tab === 2" class="tab">
+						<div class="scroll">
+							<ul class="chapters">
+								<li class="chapter" v-for="(chapter, i) in book.chapters" :key="i" :class="{ active: i === currentChapter }" @click="goChapter(i)">
+									<span class="indent" :style="{ minWidth: chapter.depth * 0.85 + 'rem' }"></span>
+									<span class="text">{{ chapter.title }}</span>
+								</li>
+							</ul>
+							<div class="empty">本书没有可用目录</div>
+						</div>
+					</div>
+
+					<!-- ── 书签 ─────────────────────────────────────────── -->
+					<div v-show="options.tab === 3" class="tab">
+						<div class="scroll">
+							<ul class="bookmarks">
+								<li class="bookmark" v-for="bookmark in bookmarks" :key="bookmark.number" @click="goBookmark(bookmark.number)">
+									<button class="remBtn" @click.stop="remBookmark(bookmark)" title="删除书签">&times;</button>
+									<span>{{ bookmark.title || '第 ' + (bookmark.number + 1) + ' 段' }}</span>
+									<span class="num">{{ bookmark.number + 1 }}</span>
+								</li>
+							</ul>
+							<div class="empty">还没有书签，点击正文任意段落即可添加。</div>
+						</div>
+					</div>
+
+					<!-- ── 摘录 ─────────────────────────────────────────── -->
+					<div v-show="options.tab === 5" class="tab">
+						<div class="scroll">
+							<ul class="selections">
+								<li class="selection" v-for="selection in selections" :key="selection.hash" @click="goSelection(selection.hash)">
+									<button class="remBtn" @click.stop="remSelection(selection)" title="删除摘录">&times;</button>
+									<span>{{ selection.text }}</span>
+								</li>
+							</ul>
+							<div class="empty">还没有摘录，选中正文文字即可添加。</div>
+						</div>
+					</div>
+
+					<!-- ── 设置 ─────────────────────────────────────────── -->
+					<div v-show="options.tab === 4" class="tab">
+						<div class="scroll">
+							<div class="group">
+								<div class="group-title">外观</div>
+								<label for="dark_theme">
+									<input type="checkbox" id="dark_theme" v-model="options.dark" @change="onThemeChange" />
+									<span class="lbl">深色界面</span>
+								</label>
+								<label title="配色方案">
+									<svg class="icon"><use xlink:href="#icon-palette"></use></svg>
+									<select @change="onPaletteChange" v-model="options.theme" :style="{ color: options.color, backgroundColor: options.background }">
+										<option value="#000000/#FFFFFF/#00AAFF" style="color: #000000; background: #ffffff">白纸黑字</option>
+										<option value="#111111/#FFFAD6/#AD6410" style="color: #111111; background: #fffad6">米黄护眼</option>
+										<option value="#CCCCCC/#000000/#00AAFF" style="color: #cccccc; background: #000000">黑底灰字</option>
+										<option value="#5BAE67/#000000/#8CAE5B" style="color: #5bae67; background: #000000">黑底绿字</option>
+										<option value="custom">自定义配色</option>
+									</select>
+								</label>
+							</div>
+
+							<div class="group" v-if="options.theme === 'custom'">
+								<div class="group-title">自定义配色</div>
+								<label title="正文颜色">
+									<svg class="icon"><use xlink:href="#icon-text-color"></use></svg>
+									<span class="lbl">正文颜色</span>
+									<input type="color" v-model="options.color" @input="onInvalidate" />
+								</label>
+								<label title="背景颜色">
+									<svg class="icon"><use xlink:href="#icon-bg-color"></use></svg>
+									<span class="lbl">背景颜色</span>
+									<input type="color" v-model="options.background" @input="onInvalidate" />
+								</label>
+								<label title="链接颜色">
+									<svg class="icon"><use xlink:href="#icon-link-color"></use></svg>
+									<span class="lbl">链接颜色</span>
+									<input type="color" v-model="options.links" @input="onInvalidate" />
+								</label>
+							</div>
+
+							<div class="group">
+								<div class="group-title">排版</div>
+								<label title="字体">
+									<svg class="icon"><use xlink:href="#icon-font"></use></svg>
+									<select v-model="options.fontFamily" :style="{ fontFamily: options.fontFamily }" @change="onTypographyChange">
+										<option v-for="f in fontOptions" :key="f.value" :value="f.value" :style="{ fontFamily: f.value }">{{ f.label }}</option>
+									</select>
+								</label>
+								<label title="字号">
+									<svg class="icon"><use xlink:href="#icon-font-size"></use></svg>
+									<select v-model.number="options.fontSize" @change="onTypographyChange">
+										<option v-for="s in fontSizeOptions" :key="s" :value="s">{{ s }} 像素</option>
+									</select>
+								</label>
+								<div class="switch">
+									<input id="align-left" type="radio" value="left" v-model="options.textAlign" @change="onTypographyChange" />
+									<label for="align-left" title="左对齐">左对齐</label>
+									<input id="align-justify" type="radio" value="justify" v-model="options.textAlign" @change="onTypographyChange" />
+									<label for="align-justify" title="两端对齐">两端对齐</label>
+								</div>
+							</div>
+
+							<div class="group">
+								<label title="行距">
+									<svg class="icon"><use xlink:href="#icon-line-indent"></use></svg>
+									<span class="lbl">行距</span>
+									<select v-model.number="options.lineIndent" @change="onTypographyChange">
+										<option v-for="v in lineHeightOptions" :key="v" :value="v">{{ v }} 倍</option>
+									</select>
+								</label>
+								<label title="段间距">
+									<svg class="icon"><use xlink:href="#icon-para-indent"></use></svg>
+									<span class="lbl">段间距</span>
+									<select v-model.number="options.paraIndent" @change="onTypographyChange">
+										<option v-for="v in paraGapOptions" :key="v" :value="v">{{ v === 0 ? '无间距' : v + ' 字' }}</option>
+									</select>
+								</label>
+								<label title="首行缩进">
+									<svg class="icon"><use xlink:href="#icon-text-indent"></use></svg>
+									<span class="lbl">首行缩进</span>
+									<select v-model.number="options.textIndent" @change="onTypographyChange">
+										<option v-for="v in indentOptions" :key="v" :value="v">{{ v === 0 ? '不缩进' : v + ' 字' }}</option>
+									</select>
+								</label>
+								<label for="merge_dialogues" v-if="options.paraIndent > 0">
+									<input type="checkbox" id="merge_dialogues" v-model="options.mergeDialogues" @change="onTypographyChange" />
+									<span class="lbl">合并连续对话</span>
+								</label>
+								<label for="white_figure">
+									<input type="checkbox" id="white_figure" :checked="options.figure === 'white'" @change="onFigureToggle" />
+									<span class="lbl">插画使用白色背景</span>
+								</label>
+							</div>
+
+							<div class="group">
+								<details class="block">
+									<summary>关于本软件</summary>
+									<div class="inner">
+										<div class="about">
+											<div class="app-name">{{ appName }} <span class="ver">{{ appVersion }}</span></div>
+											<div>{{ appSlogan }}</div>
+											<dl>
+												<dt>原作者</dt>
+												<dd>{{ originalAuthor }}</dd>
+												<dt>原项目</dt>
+												<dd><a :href="originalRepo" target="_blank" rel="noopener noreferrer">{{ originalRepo }}</a></dd>
+												<dt>中文化</dt>
+												<dd>{{ maintainer }}</dd>
+												<dt>维护者主页</dt>
+												<dd><a :href="maintainerUrl" target="_blank" rel="noopener noreferrer">{{ maintainerUrl }}</a></dd>
+												<dt>项目地址</dt>
+												<dd>
+													<a v-if="projectUrl" :href="projectUrl" target="_blank" rel="noopener noreferrer">{{ projectUrl }}</a>
+													<span v-else>{{ projectUrlPlaceholder }}</span>
+												</dd>
+												<dt>许可协议</dt>
+												<dd>MIT 许可证</dd>
+											</dl>
+											<div class="note">
+												本软件是上述原项目的简体中文优化版本，界面文字、排版逻辑与阅读进度算法均有改动，功能和体验可能与原版不同。原项目版权归原作者所有，本衍生物同样以 MIT 许可证发布。
+											</div>
+										</div>
+										<details class="block" style="margin-top: 0.6rem">
+											<summary>MIT 许可证原文</summary>
+											<div class="inner">
+												<div class="about">
+													<div class="note" style="border: 0; padding-top: 0.4rem; margin-top: 0">
+														以下为 MIT 许可证英文原文。按该许可证要求，版权声明与许可声明必须随本软件的副本一同保留，因此这部分内容保持英文，不作翻译替换。
+													</div>
+												</div>
+												<pre class="license-text">{{ licenseText }}</pre>
+											</div>
+										</details>
+									</div>
+								</details>
+							</div>
+						</div>
+					</div>
+				</aside>
+
+				<div class="hello" v-if="!book.main && !loading">
+					<div class="big">
+						<svg class="icon"><use xlink:href="#icon-book"></use></svg>
+						<span>{{ appName }}</span>
+					</div>
+					<div>纯浏览器运行，书籍不会上传到任何服务器。</div>
+					<div style="margin-top: 0.75rem">
+						点击左上角展开侧栏，选择「打开书籍」导入 <b>.fb2</b> 文件；也可以直接把文件拖到窗口任意位置。
+					</div>
+					<div style="margin-top: 0.5rem; opacity: 0.75">点击正文段落可添加书签，选中文字可添加摘录。</div>
+				</div>
+
+				<div class="loading" v-if="loading" :class="{ left: options.pin }">
+					<svg class="icon icon-spinner"><use xlink:href="#icon-spinner"></use></svg>
+					<span>{{ loadingText }}</span>
+				</div>
+
+				<div v-html="book.main" class="page" :class="{ left: options.pin }" @click="onPageClick" @mouseup="onPageMouseUp" ref="page"></div>
+
+				<div class="notes" :class="{ show: showNotes, left: options.pin }">
+					<button class="close" @click="hideNotes" title="关闭注释">&times;</button>
+					<div v-html="book.notes" class="scroll" ref="notes"></div>
+				</div>
+
+				<div class="toast" :class="{ show: toast.show, warn: toast.warn }">{{ toast.text }}</div>
+			</div>
+		</div>
+
+		<script>
+			"use strict";
+
+			/* ════════════════════════════════════════════════════════════
+			   版本与署名信息 —— 发布后只需修改 projectUrl 一处
+			   ════════════════════════════════════════════════════════════ */
+			const APP_NAME = "FB2 阅读器";
+			const APP_VERSION = "v2.0";
+			const APP_SLOGAN = "面向简体中文读者的 FB2 电子书阅读器";
+			const ORIGINAL_AUTHOR = "Talleyran（版权持有人）";
+			const ORIGINAL_REPO = "https://github.com/laughtingman/onefilereader";
+			const MAINTAINER = "xyz18950377305";
+			const MAINTAINER_URL = "https://github.com/xyz18950377305";
+			// ↓↓↓ 本中文版仓库地址：发布后填入此处即可，留空则显示占位文案 ↓↓↓
+			const PROJECT_URL = "";
+			const PROJECT_URL_PLACEHOLDER = "发布后补充";
+
+			const LICENSE_TEXT = [
+				"MIT License",
+				"",
+				"Copyright (c) 2021 Talleyran",
+				"",
+				'Permission is hereby granted, free of charge, to any person obtaining a copy',
+				'of this software and associated documentation files (the "Software"), to deal',
+				"in the Software without restriction, including without limitation the rights",
+				"to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+				"copies of the Software, and to permit persons to whom the Software is",
+				"furnished to do so, subject to the following conditions:",
+				"",
+				"The above copyright notice and this permission notice shall be included in all",
+				"copies or substantial portions of the Software.",
+				"",
+				'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR',
+				"IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,",
+				"FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE",
+				"AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER",
+				"LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,",
+				"OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE",
+				"SOFTWARE.",
+			].join("\n");
+
+			/* ════════════════════════════════════════════════════════════
+			   FB2 体裁代码 → 中文（依据 FB2 体裁词表）
+			   ════════════════════════════════════════════════════════════ */
+			const GENRE_MAP = {
+				sf: "科幻",
+				sf_fantasy: "奇幻",
+				sf_epic: "史诗奇幻",
+				sf_heroic: "英雄奇幻",
+				sf_detective: "科幻推理",
+				sf_cyberpunk: "赛博朋克",
+				sf_space: "太空歌剧",
+				sf_social: "社会科幻",
+				sf_horror: "科幻恐怖",
+				sf_humor: "科幻幽默",
+				sf_action: "科幻动作",
+				sf_fantasy_city: "都市奇幻",
+				sf_stimpank: "蒸汽朋克",
+				sf_alternative_history: "架空历史",
+				sf_postapocalyptic: "末世废土",
+				hum_fantasy: "幽默奇幻",
+				fantasy: "幻想",
+				fairy_fantasy: "神话幻想",
+				detective: "侦探",
+				detective_ironical: "反讽侦探",
+				detective_political: "政治侦探",
+				detective_classic: "古典推理",
+				detective_police: "警探程序",
+				detective_espionage: "谍战",
+				detective_action: "动作侦探",
+				detective_history: "历史推理",
+				thriller: "惊悚",
+				thriller_psychological: "心理惊悚",
+				thriller_spy: "间谍惊悚",
+				action: "动作",
+				adventure: "冒险",
+				adventure_history: "历史冒险",
+				adventure_maritime: "航海冒险",
+				adventure_geo: "地理探险",
+				prose_classic: "古典文学",
+				prose_contemporary: "当代文学",
+				prose_counter: "反文化文学",
+				prose_history: "历史小说",
+				prose_military: "军事文学",
+				prose_revolutionary: "革命文学",
+				prose_rus_classic: "俄国古典文学",
+				prose_su_classic: "苏联文学",
+				prose_about_children: "儿童文学",
+				prose_social: "社会小说",
+				prose_modern: "现代文学",
+				prose_short: "短篇",
+				prose_epic: "长篇史诗",
+				prose_war: "战争文学",
+				prose_detective: "侦探小说",
+				prose_adventure: "冒险小说",
+				prose_romance: "言情",
+				prose_humor: "幽默",
+				prose_satire: "讽刺",
+				prose_mystic: "玄秘",
+				prose_absurd: "荒诞",
+				poetry: "诗歌",
+				poetry_classic: "古典诗歌",
+				poetry_modern: "现代诗歌",
+				poetry_silver: "白银时代诗歌",
+				poetry_for_children: "儿童诗歌",
+				poetry_lyric: "抒情诗",
+				poem: "长诗",
+				dramaturgy: "戏剧",
+				dramaturgy_classic: "古典戏剧",
+				dramaturgy_contemporary: "当代戏剧",
+				drama: "剧本",
+				child: "儿童",
+				child_adv: "儿童冒险",
+				child_det: "儿童侦探",
+				child_tale: "童话",
+				child_verse: "童谣",
+				child_sf: "儿童科幻",
+				child_prose: "儿童小说",
+				child_edu: "儿童教育",
+				folklore: "民间传说",
+				myth: "神话",
+				epic: "史诗",
+				antique: "古代文学",
+				antique_myth: "古典神话",
+				antique_roman: "古罗马文学",
+				antique_european: "欧洲古典文学",
+				antique_rus: "古罗斯文学",
+				nonf: "非虚构",
+				nonf_biography: "传记",
+				nonf_autobiography: "自传",
+				nonf_memoirs: "回忆录",
+				nonf_publicism: "政论",
+				nonf_criticism: "文学批评",
+				nonf_psychology: "心理学",
+				nonf_philosophy: "哲学",
+				nonf_religion: "宗教",
+				nonf_esotericism: "神秘学",
+				nonf_history: "历史",
+				nonf_politics: "政治",
+				nonf_sociology: "社会学",
+				nonf_economics: "经济",
+				nonf_business: "商业",
+				nonf_management: "管理",
+				nonf_marketing: "营销",
+				nonf_selfhelp: "自我提升",
+				nonf_law: "法律",
+				nonf_medicine: "医学",
+				nonf_health: "健康",
+				nonf_design: "设计",
+				nonf_art: "艺术",
+				nonf_music: "音乐",
+				nonf_cinema: "电影",
+				nonf_theatre: "戏剧艺术",
+				nonf_photography: "摄影",
+				nonf_cooking: "烹饪",
+				nonf_fashion: "时尚",
+				nonf_handicraft: "手工",
+				nonf_home: "家居",
+				nonf_pets: "宠物",
+				nonf_gardening: "园艺",
+				nonf_nature: "自然",
+				nonf_sport: "体育",
+				nonf_travel: "旅行",
+				nonf_transport: "交通",
+				nonf_weapons: "军事装备",
+				nonf_war: "战争史",
+				nonf_construction: "建筑",
+				nonf_architecture: "建筑",
+				nonf_geography: "地理",
+				nonf_linguistics: "语言学",
+				nonf_education: "教育",
+				nonf_computer: "计算机",
+				nonf_programming: "程序设计",
+				nonf_software: "软件",
+				nonf_network: "网络",
+				nonf_internet: "互联网",
+				nonf_os: "操作系统",
+				nonf_hardware: "硬件",
+				nonf_db: "数据库",
+				nonf_math: "数学",
+				nonf_physics: "物理",
+				nonf_chemistry: "化学",
+				nonf_biology: "生物学",
+				nonf_astronomy: "天文学",
+				home: "生活",
+				home_cooking: "烹饪",
+				home_health: "健康",
+				home_diy: "手工制作",
+				home_pets: "宠物",
+				home_garden: "园艺",
+				home_travel: "旅行",
+				sci: "科学",
+				sci_phys: "物理学",
+				sci_math: "数学",
+				sci_chem: "化学",
+				sci_biology: "生物学",
+				sci_medicine: "医学",
+				sci_tech: "技术",
+				sci_geo: "地理学",
+				sci_astronomy: "天文学",
+				sci_ecology: "生态学",
+				sci_psychology: "心理学",
+				sci_linguistics: "语言学",
+				sci_culture: "文化研究",
+				sci_religion: "宗教学",
+				sci_state: "国家与法学",
+				sci_economics: "经济学",
+				sci_philosophy: "哲学",
+				sci_history: "历史学",
+				sci_politics: "政治学",
+				sci_sociology: "社会学",
+				sci_ancient: "古代研究",
+				religion: "宗教",
+				religion_orthodox: "东正教",
+				religion_catholic: "天主教",
+				religion_protestant: "新教",
+				religion_islam: "伊斯兰教",
+				religion_judaism: "犹太教",
+				religion_buddhism: "佛教",
+				religion_hinduism: "印度教",
+				religion_esoteric: "秘教",
+				humor: "幽默",
+				humor_anecdote: "笑话",
+				humor_prose: "幽默小说",
+				humor_verse: "幽默诗歌",
+				humor_satire: "讽刺",
+				aphorisms: "格言",
+				ref: "参考资料",
+				ref_dict: "词典",
+				ref_encyc: "百科全书",
+				ref_guide: "指南",
+				ref_seq: "丛书信息",
+				computer: "计算机",
+				comp: "计算机",
+				comp_os: "操作系统",
+				comp_hardware: "硬件",
+				comp_software: "软件",
+				comp_db: "数据库",
+				comp_net: "网络",
+				comp_programming: "程序设计",
+				comp_www: "互联网",
+				autobiography: "自传",
+				biography: "传记",
+				memoirs: "回忆录",
+				journalism: "新闻写作",
+			};
+
+			/* 语言代码 → 中文 */
+			const LANG_MAP = {
+				ru: "俄语",
+				en: "英语",
+				zh: "中文",
+				"zh-cn": "简体中文",
+				"zh-tw": "繁体中文",
+				ja: "日语",
+				ko: "韩语",
+				de: "德语",
+				fr: "法语",
+				es: "西班牙语",
+				it: "意大利语",
+				pt: "葡萄牙语",
+				pl: "波兰语",
+				uk: "乌克兰语",
+				be: "白俄罗斯语",
+				cs: "捷克语",
+				sk: "斯洛伐克语",
+				bg: "保加利亚语",
+				sr: "塞尔维亚语",
+				hr: "克罗地亚语",
+				sl: "斯洛文尼亚语",
+				nl: "荷兰语",
+				sv: "瑞典语",
+				no: "挪威语",
+				da: "丹麦语",
+				fi: "芬兰语",
+				el: "希腊语",
+				tr: "土耳其语",
+				ar: "阿拉伯语",
+				he: "希伯来语",
+				fa: "波斯语",
+				hi: "印地语",
+				th: "泰语",
+				vi: "越南语",
+				id: "印尼语",
+				la: "拉丁语",
+			};
+
+			const FONT_OPTIONS = [
+				{ value: '"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif', label: "系统黑体（推荐）" },
+				{ value: '"Songti SC","SimSun","Noto Serif SC",serif', label: "宋体" },
+				{ value: '"Kaiti SC","KaiTi","STKaiti",serif', label: "楷体" },
+				{ value: '"FangSong","STFangsong",serif', label: "仿宋" },
+				{ value: "Verdana,sans-serif", label: "Verdana" },
+				{ value: "Georgia,serif", label: "Georgia" },
+				{ value: '"Times New Roman",serif', label: "Times New Roman" },
+				{ value: '"EB Garamond",serif', label: "Garamond" },
+				{ value: "Fast_Sans,sans-serif", label: "仿生速读体（无衬线）" },
+				{ value: "Fast_Serif,serif", label: "仿生速读体（衬线）" },
+			];
+			const FONT_SIZE_OPTIONS = [12, 14, 16, 18, 20, 22, 24, 28, 32];
+			const LINE_HEIGHT_OPTIONS = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5];
+			const PARA_GAP_OPTIONS = [0, 0.25, 0.5, 0.75, 1, 1.5, 2];
+			const INDENT_OPTIONS = [0, 0.5, 1, 1.5, 2, 2.5, 3];
+
+			const OPTION_LIMITS = {
+				fontSize: FONT_SIZE_OPTIONS,
+				lineIndent: LINE_HEIGHT_OPTIONS,
+				paraIndent: PARA_GAP_OPTIONS,
+				textIndent: INDENT_OPTIONS,
+			};
+
+			/* ════════════════════════════════════════════════════════════
+			   工具函数
+			   ════════════════════════════════════════════════════════════ */
+			const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+
+			const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+			const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+			/** HTML 文本转义，杜绝 FB2 内容注入标签 */
+			function escapeHtml(input) {
+				return String(input == null ? "" : input).replace(/[&<>"']/g, (ch) => {
+					switch (ch) {
+						case "&":
+							return "&amp;";
+						case "<":
+							return "&lt;";
+						case ">":
+							return "&gt;";
+						case '"':
+							return "&quot;";
+						default:
+							return "&#39;";
+					}
+				});
+			}
+
+			const SENTINEL_NBSP = "\u0001";
+			const SENTINEL_WJ = "\u0002";
+
+			/**
+			 * 正文文本格式化：先做排版替换（用哨兵占位），再整体转义，最后还原实体。
+			 * 顺序很关键——若先转义再替换，正则可能切进 &amp; 之类的实体，产生破损 HTML。
+			 */
+			function formatText(raw) {
+				let t = String(raw == null ? "" : raw);
+				// 去掉 XML 里偶发的非法控制字符
+				t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+				t = t.replace(/(\s)(\S+)$/gm, "$1" + SENTINEL_NBSP + "$2");
+				t = t.replace(/(\s\S{1,3})(\s)(\S+)/gm, "$1" + SENTINEL_NBSP + "$3");
+				t = t.replace(/(\d)(\s)(\S+)/gm, "$1" + SENTINEL_NBSP + "$3");
+				t = t.replace(/(\s)(—)/gm, SENTINEL_NBSP + "$2");
+				t = t.replace(/(\S)-(\S)/gm, "$1" + SENTINEL_WJ + "-" + SENTINEL_WJ + "$2");
+				return escapeHtml(t).replace(new RegExp(SENTINEL_NBSP, "g"), "&nbsp;").replace(new RegExp(SENTINEL_WJ, "g"), "&#x2060;");
+			}
+
+			/**
+			 * 链接白名单：只允许页内锚点、http(s)、mailto。
+			 * 阻断 javascript:/data:/vbscript: 等协议注入。
+			 */
+			function safeHref(raw) {
+				if (raw == null) return null;
+				const value = String(raw).trim();
+				if (!value) return null;
+				if (value.charAt(0) === "#") return value;
+				const probe = value.replace(/[\u0000-\u0020\u007F]/g, "");
+				const m = /^([a-zA-Z][a-zA-Z0-9+.\-]*):/.exec(probe);
+				if (!m) return null;
+				const scheme = m[1].toLowerCase();
+				if (scheme === "http" || scheme === "https" || scheme === "mailto") return value;
+				return null;
+			}
+
+			const MIME_WHITELIST = /^image\/(png|jpeg|jpg|gif|webp|bmp|svg\+xml|x-icon|vnd\.microsoft\.icon)$/i;
+
+			/** 校验并规范化 base64 图片，返回 data URI 或 null */
+			function toDataUri(mime, base64) {
+				if (!mime || !base64) return null;
+				const type = String(mime).trim().toLowerCase();
+				if (!MIME_WHITELIST.test(type)) return null;
+				const clean = String(base64).replace(/\s+/g, "");
+				if (!/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) return null;
+				if (clean.length < 8) return null;
+				return "data:" + type + ";base64," + clean;
+			}
+
+			/** FNV-1a 32 位散列，用于稳定书籍标识 */
+			function fnv1a(text) {
+				let h = 0x811c9dc5;
+				const s = String(text);
+				for (let i = 0; i < s.length; i++) {
+					h ^= s.charCodeAt(i);
+					h = Math.imul(h, 0x01000193);
+				}
+				return (h >>> 0).toString(36);
+			}
+
+			/**
+			 * 旧版书籍标识算法（Java String.hashCode 等价实现）。
+			 * 仅用于识别升级前的旧书架与阅读进度，保证老用户数据不丢。
+			 */
+			function legacyHashCode(s) {
+				return String(s).split("").reduce(function (a, b) {
+					a = (a << 5) - a + b.charCodeAt(0);
+					return a & a;
+				}, 0);
+			}
+
+			/** 安全的选择器转义（用于把用户数据拼进选择器） */
+			function cssEscape(value) {
+				const s = String(value);
+				if (window.CSS && typeof window.CSS.escape === "function") return window.CSS.escape(s);
+				return s.replace(/[^a-zA-Z0-9_-]/g, (c) => "\\" + c);
+			}
+
+			/** localStorage 安全封装：配额溢出等异常不得中断应用 */
+			const store = {
+				get(key, fallback) {
+					try {
+						const raw = window.localStorage.getItem(key);
+						if (raw === null || raw === undefined) return fallback;
+						return JSON.parse(raw);
+					} catch (err) {
+						return fallback;
+					}
+				},
+				set(key, value) {
+					try {
+						window.localStorage.setItem(key, JSON.stringify(value));
+						return true;
+					} catch (err) {
+						return false;
+					}
+				},
+				remove(key) {
+					try {
+						window.localStorage.removeItem(key);
+					} catch (err) {
+						/* 忽略 */
+					}
+				},
+			};
+
+			const STORAGE_KEYS = {
+				options: "fb2Reader_options",
+				library: "fb2Reader_library",
+				books: "fb2Reader_books",
+				progress: "fb2Reader_progress",
+				bookmarks: "fb2Reader_bookmarks",
+				selections: "fb2Reader_selections",
+				current: "fb2Reader_currentBook",
+			};
+
+			const DEFAULT_OPTIONS = {
+				fontSize: 20,
+				color: "#000000",
+				background: "#FFFFFF",
+				links: "#00AAFF",
+				fontFamily: '"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif',
+				theme: "#000000/#FFFFFF/#00AAFF",
+				figure: "transparent",
+				tab: 1,
+				pin: true,
+				textIndent: 0,
+				paraIndent: 0.5,
+				lineIndent: 1.5,
+				textAlign: "left",
+				mergeDialogues: false,
+				dark: false,
+			};
+
+			function createEmptyBook() {
+				return {
+					hash: "",
+					title: "",
+					authors: [],
+					authorText: "",
+					translators: [],
+					translatorText: "",
+					cover: "",
+					main: "",
+					notes: "",
+					chapters: [],
+					chapterCount: 0,
+					annotation: "",
+					genres: [],
+					series: "",
+					publisher: "",
+					city: "",
+					year: "",
+					isbn: "",
+					lang: "",
+					langLabel: "",
+					keywords: "",
+					docId: "",
+					docVersion: "",
+					docDate: "",
+					charCount: 0,
+				};
+			}
+
+			/* ════════════════════════════════════════════════════════════
+			   FB2 解析器（与 Vue 解耦，便于测试）
+			   ════════════════════════════════════════════════════════════ */
+			class Fb2Parser {
+				constructor(xml) {
+					this.xml = xml;
+					this.book = createEmptyBook();
+ 					this.chapterSeq = 0;
+				}
+
+				/* ── 元数据 ────────────────────────────────────── */
+
+				firstTag(parent, name) {
+					if (!parent) return null;
+					const list = parent.getElementsByTagName(name);
+					return list.length ? list[0] : null;
+				}
+
+				directChild(parent, name) {
+					if (!parent) return null;
+					for (let i = 0; i < parent.childNodes.length; i++) {
+						const node = parent.childNodes[i];
+						if (node.nodeType === 1 && node.nodeName === name) return node;
+					}
+					return null;
+				}
+
+				text(node) {
+					if (!node) return "";
+					return String(node.textContent == null ? "" : node.textContent).replace(/\s+/g, " ").trim();
+				}
+
+				textOf(parent, name) {
+					return this.text(this.firstTag(parent, name));
+				}
+
+				/** 从 <author>/<translator> 节点取规范人名 */
+				personName(node) {
+					if (!node) return "";
+					const first = this.textOf(node, "first-name");
+					const middle = this.textOf(node, "middle-name");
+					const last = this.textOf(node, "last-name");
+					const nick = this.textOf(node, "nick-name");
+					const parts = [first, middle, last].filter(Boolean);
+					let name = parts.join(" ");
+					if (!name) name = nick;
+					else if (nick && nick !== name) name += "（" + nick + "）";
+					return name.trim();
+				}
+
+				personList(parent) {
+					const out = [];
+					if (!parent) return out;
+					const nodes = parent.getElementsByTagName("author");
+					for (let i = 0; i < nodes.length; i++) {
+						const name = this.personName(nodes[i]);
+						if (name && out.indexOf(name) === -1) out.push(name);
+					}
+					return out;
+				}
+
+				translatorList(parent) {
+					const out = [];
+					if (!parent) return out;
+					const nodes = parent.getElementsByTagName("translator");
+					for (let i = 0; i < nodes.length; i++) {
+						const name = this.personName(nodes[i]);
+						if (name && out.indexOf(name) === -1) out.push(name);
+					}
+					return out;
+				}
+
+				genreLabel(code) {
+					const key = String(code || "").trim().toLowerCase();
+					if (!key) return null;
+					if (GENRE_MAP[key]) return GENRE_MAP[key];
+					// 逐级回退：sf_fantasy_city → sf_fantasy → sf
+					const segs = key.split("_");
+					for (let i = segs.length - 1; i >= 1; i--) {
+						const prefix = segs.slice(0, i).join("_");
+						if (GENRE_MAP[prefix]) return GENRE_MAP[prefix];
+					}
+					return null;
+				}
+
+				parseGenres(titleInfo) {
+					const list = [];
+					if (!titleInfo) return list;
+					const nodes = titleInfo.getElementsByTagName("genre");
+					for (let i = 0; i < nodes.length; i++) {
+						const code = this.text(nodes[i]);
+						if (!code) continue;
+						if (list.some((g) => g.code === code)) continue;
+						list.push({ code: code, label: this.genreLabel(code) || code });
+					}
+					return list;
+				}
+
+				langLabel(code) {
+					const key = String(code || "").trim().toLowerCase();
+					if (!key) return "";
+					if (LANG_MAP[key]) return LANG_MAP[key];
+					const base = key.split(/[-_]/)[0];
+					if (LANG_MAP[base]) return LANG_MAP[base];
+					return key;
+				}
+
+				parseCover(description) {
+					const tryCover = (container) => {
+						if (!container) return null;
+						const coverpage = container.getElementsByTagName("coverpage")[0];
+						if (!coverpage) return null;
+						const images = coverpage.getElementsByTagName("image");
+						for (let i = 0; i < images.length; i++) {
+							const uri = this.imageUri(images[i]);
+							if (uri) return uri;
+						}
+						return null;
+					};
+					return tryCover(description && description.getElementsByTagName("title-info")[0]) || tryCover(description);
+				}
+
+				/** 由 <image> 节点解析出 data URI */
+				imageUri(node) {
+					if (!node) return null;
+					const raw = node.getAttribute("l:href") || node.getAttribute("xlink:href") || node.getAttributeNS("http://www.w3.org/1999/xlink", "href") || node.getAttribute("href");
+					if (!raw) return null;
+					const id = String(raw).replace(/^#/, "").trim();
+					if (!id) return null;
+					const binary = this.xml.getElementById ? this.xml.getElementById(id) : null;
+					if (!binary || binary.nodeName !== "binary") return null;
+					const mime = binary.getAttribute("content-type");
+					const base64 = binary.textContent || (binary.childNodes[0] && binary.childNodes[0].nodeValue) || "";
+					return toDataUri(mime, base64);
+				}
+
+				parseMeta() {
+					const book = this.book;
+					const description = this.firstTag(this.xml, "description");
+					const titleInfo = description ? this.firstTag(description, "title-info") : null;
+					const documentInfo = description ? this.firstTag(description, "document-info") : null;
+					const publishInfo = description ? this.firstTag(description, "publish-info") : null;
+
+					book.title = this.textOf(titleInfo, "book-title");
+					if (!book.title) {
+						// 回退：正文里第一个 title
+						const firstTitle = this.firstTag(this.xml, "title");
+						book.title = firstTitle ? this.text(firstTitle) : "未命名书籍";
+					}
+
+					book.authors = this.personList(titleInfo);
+					if (!book.authors.length) book.authors = this.personList(this.firstTag(this.xml, "body"));
+					book.authorText = book.authors.join("、");
+
+					book.translators = this.translatorList(titleInfo);
+					book.translatorText = book.translators.join("、");
+
+					book.genres = this.parseGenres(titleInfo);
+
+					const sequence = titleInfo ? this.firstTag(titleInfo, "sequence") : null;
+					if (sequence) {
+						const name = (sequence.getAttribute("name") || "").trim();
+						const number = (sequence.getAttribute("number") || "").trim();
+						if (name) {
+							book.series = name + (number ? " · 第 " + number + " 册" : "");
+						} else if (number) {
+							book.series = "第 " + number + " 册";
+						}
+					}
+
+					book.publisher = this.textOf(publishInfo, "publisher");
+					book.city = this.textOf(publishInfo, "city");
+					book.year = this.textOf(publishInfo, "year") || this.textOf(titleInfo, "date");
+					book.isbn = this.textOf(publishInfo, "isbn");
+					if (!book.isbn) {
+						const isbnNode = this.firstTag(documentInfo, "isbn");
+						book.isbn = this.text(isbnNode);
+					}
+
+					book.lang = this.textOf(titleInfo, "lang") || this.textOf(titleInfo, "src-lang");
+					book.langLabel = this.langLabel(book.lang);
+
+					book.keywords = this.textOf(titleInfo, "keywords");
+
+					book.docId = this.textOf(documentInfo, "id");
+					book.docVersion = this.textOf(documentInfo, "version");
+					book.docDate = this.textOf(documentInfo, "date");
+
+					book.cover = this.parseCover(description) || "";
+
+					const annotation = titleInfo ? this.firstTag(titleInfo, "annotation") : null;
+					book.annotation = annotation ? this.parseNode(annotation, { bodyIndex: -1, sectionDepth: 0 }) : "";
+
+					return book;
+				}
+
+				/* ── 正文 ──────────────────────────────────────── */
+
+				titleText(node) {
+					const paragraphs = [];
+					const ps = node.getElementsByTagName("p");
+					for (let i = 0; i < ps.length; i++) {
+						const t = this.text(ps[i]);
+						if (t) paragraphs.push(t);
+					}
+					if (!paragraphs.length) {
+						const t = this.text(node);
+						if (t) paragraphs.push(t);
+					}
+					return paragraphs.join(" · ");
+				}
+
+				attr(node, name) {
+					return node.getAttribute(name) || node.getAttribute(name.replace(/^l:/, "xlink:")) || "";
+				}
+
+				parseBody(bodyNode, bodyIndex) {
+					return this.parseNode(bodyNode, { bodyIndex: bodyIndex, sectionDepth: 0 });
+				}
+
+				parseAllBodies() {
+					const book = this.book;
+					const bodies = this.xml.getElementsByTagName("body");
+					const mainParts = [];
+					const noteParts = [];
+
+					for (let i = 0; i < bodies.length; i++) {
+						const body = bodies[i];
+						const name = (body.getAttribute("name") || "").toLowerCase();
+						const isNotes = name === "notes" || name === "comments";
+						const isMain = i === 0 && !isNotes;
+						const html = this.parseBody(body, isMain ? 0 : isNotes ? -2 : i);
+
+						if (isMain) mainParts.push(html);
+						else if (isNotes) noteParts.push(html);
+						else noteParts.push(html);
+					}
+
+					book.main = mainParts.join("");
+					book.notes = noteParts.join("");
+					book.chapterCount = book.chapters.length;
+
+					// 统计正文字数（仅中文/通用字符）
+					const plain = this.text(this.xml.getElementsByTagName("body")[0] || this.xml);
+					book.charCount = plain.replace(/\s/g, "").length;
+				}
+
+				/**
+				 * 把 FB2 节点递归转换为 HTML 字符串。
+				 * ctx.bodyIndex: 0 表示正文主体（段落打 .mark，便于书签与进度锚定）
+				 * ctx.sectionDepth: 当前所处 section 的嵌套层数
+				 */
+				parseNode(node, ctx) {
+					if (!node) return "";
+
+					if (node.nodeType === 3) {
+						return formatText(node.nodeValue);
+					}
+
+					if (node.nodeType !== 1) return "";
+
+					const self = this;
+					const bodyIndex = ctx.bodyIndex;
+					const inTitle = !!ctx.inTitle;
+					const markClass = bodyIndex === 0 && !inTitle ? " mark" : "";
+
+					switch (node.nodeName) {
+						case "body":
+							return "<div class='body'>" + this.parseChildren(node, ctx) + "</div>";
+
+						case "section": {
+							const id = this.attr(node, "id");
+							const idAttr = id ? " id='" + escapeHtml(id) + "'" : "";
+							return "<section" + idAttr + ">" + this.parseChildren(node, { bodyIndex: bodyIndex, sectionDepth: ctx.sectionDepth + 1 }) + "</section>";
+						}
+
+						case "title": {
+							const text = this.titleText(node);
+							let dataAttr = "";
+							if (bodyIndex === 0 && ctx.sectionDepth >= 1 && text) {
+								const index = self.book.chapters.length;
+								self.book.chapters.push({ title: text, depth: ctx.sectionDepth - 1 });
+								dataAttr = " data-chapter='" + index + "'";
+							}
+							const inner = this.parseChildren(node, { bodyIndex: bodyIndex, sectionDepth: ctx.sectionDepth, inTitle: true });
+							return "<div class='title" + markClass + "'" + dataAttr + ">" + inner + "</div>";
+						}
+
+						case "subtitle":
+							return "<div class='subtitle" + markClass + "'>" + this.parseChildren(node, { bodyIndex: bodyIndex, sectionDepth: ctx.sectionDepth, inTitle: true }) + "</div>";
+
+						case "epigraph":
+							return "<div class='epigraph" + markClass + "'>" + this.parseChildren(node, ctx) + "</div>";
+						case "annotation":
+							return "<div class='annotation'>" + this.parseChildren(node, ctx) + "</div>";
+
+						case "empty-line":
+							return "<div class='line'></div>";
+
+						case "p": {
+							const content = this.parseChildren(node, ctx);
+							const isDialogue = /^\s*[—–]/.test(node.textContent || "");
+							const classes = ["p"];
+							if (bodyIndex === 0 && !inTitle) classes.push("mark");
+							if (isDialogue) classes.push("dialogue");
+							return "<p class='" + classes.join(" ") + "'>" + content + "</p>";
+						}
+
+						case "v": {
+							return "<p class='v" + markClass + "'>" + this.parseChildren(node, ctx) + "</p>";
+						}
+
+						case "poem":
+							return "<div class='poem" + markClass + "'>" + this.parseChildren(node, ctx) + "</div>";
+
+						case "stanza":
+							return "<div class='stanza" + markClass + "'>" + this.parseChildren(node, ctx) + "</div>";
+
+						case "cite":
+							return "<blockquote class='cite" + markClass + "'>" + this.parseChildren(node, ctx) + "</blockquote>";
+
+						case "text-author":
+							return "<cite>" + this.parseChildren(node, ctx) + "</cite>";
+
+						case "date":
+							return "<date>" + this.parseChildren(node, ctx) + "</date>";
+
+						case "emphasis":
+							return "<em>" + this.parseChildren(node, ctx) + "</em>";
+
+						case "strong":
+							return "<b>" + this.parseChildren(node, ctx) + "</b>";
+
+						case "sub":
+							return "<sub>" + this.parseChildren(node, ctx) + "</sub>";
+
+						case "sup":
+							return "<sup>" + this.parseChildren(node, ctx) + "</sup>";
+
+						case "strikethrough":
+							return "<s>" + this.parseChildren(node, ctx) + "</s>";
+
+						case "code":
+							return "<code>" + this.parseChildren(node, ctx) + "</code>";
+
+						case "table":
+							return "<table>" + this.parseChildren(node, ctx) + "</table>";
+
+						case "tr":
+							return "<tr>" + this.parseChildren(node, ctx) + "</tr>";
+
+						case "td":
+							return "<td>" + this.parseChildren(node, ctx) + "</td>";
+
+						case "th":
+							return "<th>" + this.parseChildren(node, ctx) + "</th>";
+
+						case "image": {
+							const uri = this.imageUri(node);
+							if (!uri) return "";
+							const next = node.nextSibling;
+							const isInline = next && next.nodeType === 3 && String(next.nodeValue).trim() !== "";
+							const cls = isInline ? " class='float'" : "";
+							return "<picture" + cls + "><img src='" + uri + "' alt='' loading='eager' decoding='sync'/></picture>";
+						}
+
+						case "a":
+						case "link": {
+							const rawHref = this.attr(node, "href");
+							const href = safeHref(rawHref);
+							const label = this.parseChildren(node, ctx) || formatText(node.textContent || "");
+							if (!href) return "<span>" + label + "</span>";
+							const isInternal = href.charAt(0) === "#";
+							if (isInternal) {
+								return "<sup><a href='" + escapeHtml(href) + "' class='note-link'>" + label + "</a></sup>";
+							}
+							return "<a href='" + escapeHtml(href) + "' target='_blank' rel='noopener noreferrer'>" + label + "</a>";
+						}
+
+						default:
+							// 未知标签：保留其子内容，绝不丢弃正文
+							return this.parseChildren(node, ctx);
+					}
+				}
+
+				parseChildren(node, ctx) {
+					let out = "";
+					const children = node.childNodes;
+					for (let i = 0; i < children.length; i++) {
+						out += this.parseNode(children[i], ctx);
+					}
+					return out;
+				}
+			}
+
+			/* ════════════════════════════════════════════════════════════
+			   文本编码识别
+			   ════════════════════════════════════════════════════════════ */
+			function detectEncoding(buffer) {
+				const bytes = new Uint8Array(buffer);
+				// BOM
+				if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return "utf-8";
+				if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return "utf-16le";
+				if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return "utf-16be";
+
+				const head = bytes.subarray(0, Math.min(bytes.length, 512));
+				let ascii = "";
+				for (let i = 0; i < head.length; i++) ascii += String.fromCharCode(head[i]);
+				const m = /encoding\s*=\s*["']([^"']+)["']/i.exec(ascii);
+				if (m) {
+					const declared = m[1].trim().toLowerCase();
+					const supported = ["utf-8", "utf8", "windows-1251", "win-1251", "cp1251", "koi8-r", "koi8-u", "iso-8859-1", "iso-8859-5", "windows-1252", "windows-1250", "ibm866", "macintosh", "utf-16le", "utf-16be"];
+					if (declared === "utf8") return "utf-8";
+					if (supported.indexOf(declared) !== -1) return declared;
+				}
+				return "utf-8";
+			}
+
+			function decodeBuffer(buffer) {
+				let encoding = detectEncoding(buffer);
+				let text;
+				try {
+					text = new TextDecoder(encoding, { fatal: false }).decode(buffer);
+				} catch (err) {
+					text = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+					encoding = "utf-8";
+				}
+				// 去除 BOM 与字符引用残留
+				text = text.replace(/^\uFEFF/, "");
+				return { text: text, encoding: encoding };
+			}
+
+			function parseFb2Buffer(buffer) {
+				const decoded = decodeBuffer(buffer);
+				const parser = new DOMParser();
+				const xml = parser.parseFromString(decoded.text, "text/xml");
+
+				const errorNode = xml.getElementsByTagName("parsererror")[0];
+				if (errorNode) {
+					const detail = String(errorNode.textContent || "").replace(/\s+/g, " ").slice(0, 160);
+					throw new Error("XML 结构无法解析：" + detail);
+				}
+				if (!xml.getElementsByTagName("FictionBook").length) {
+					throw new Error("文件缺少 FictionBook 根节点，可能不是 FB2 格式。");
+				}
+
+				const fb2 = new Fb2Parser(xml);
+				fb2.parseMeta();
+				fb2.parseAllBodies();
+				return fb2.book;
+			}
+
+			/* ════════════════════════════════════════════════════════════
+			   布局稳定性工具 —— 阅读进度不漂移的关键
+			   ════════════════════════════════════════════════════════════ */
+
+			/** 等待网页字体全部就绪（字体切换会改变行高与 scrollHeight） */
+			function waitForFonts(timeout) {
+				const limit = timeout || 4000;
+				if (!document.fonts || !document.fonts.ready) return Promise.resolve();
+				return Promise.race([document.fonts.ready.catch(() => {}), sleep(limit)]);
+			}
+
+			/** 等待书籍内所有图片解码完成（图片未加载时文档高度是错的） */
+			function waitForImages(root, timeout) {
+				const limit = timeout || 8000;
+				if (!root) return Promise.resolve();
+				const imgs = Array.prototype.slice.call(root.querySelectorAll("img"));
+				if (!imgs.length) return Promise.resolve();
+
+				const pending = imgs
+					.filter((img) => !(img.complete && img.naturalWidth > 0))
+					.map(
+						(img) =>
+							new Promise((resolve) => {
+								const done = () => resolve();
+								img.addEventListener("load", done, { once: true });
+								img.addEventListener("error", done, { once: true });
+							})
+					);
+
+				const settle = Promise.all(pending).then(() => Promise.all(imgs.map((img) => (typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve()))));
+
+				return Promise.race([settle, sleep(limit)]);
+			}
+
+			/** 等待文档高度连续多帧稳定 */
+			async function waitForStableHeight(timeout) {
+				const limit = timeout || 3000;
+				const start = performance.now();
+				let last = -1;
+				let stable = 0;
+				while (performance.now() - start < limit) {
+					await nextFrame();
+					const height = document.documentElement.scrollHeight;
+					if (height === last) {
+						stable += 1;
+						if (stable >= 3) return;
+					} else {
+						stable = 0;
+						last = height;
+					}
+				}
+			}
+
+			const getScrollTop = () => window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+
+			const getMaxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+			/* ════════════════════════════════════════════════════════════
+			   Vue 应用
+			   ════════════════════════════════════════════════════════════ */
+			if (!window.Vue) {
+				document.body.innerHTML =
+					'<div style="font-family:system-ui,sans-serif;padding:3rem 1.5rem;text-align:center;line-height:1.9;color:#333">' +
+					'<h2 style="font-size:1.15rem;margin:0 0 .75rem">核心脚本未能加载</h2>' +
+					'<p style="margin:0;font-size:.875rem;color:#666">本页面需要从 CDN 加载 Vue、JSZip 与 mark.js。<br>请检查网络连接或浏览器扩展拦截后刷新重试。</p>' +
+					"</div>";
+				throw new Error("Vue 未加载");
+			}
+
+			const app = new Vue({
+				el: "#app",
+				data: {
+					book: createEmptyBook(),
+					options: Object.assign({}, DEFAULT_OPTIONS),
+					percent: 0,
+					currentChapter: -1,
+					loading: true,
+					loadingText: "正在初始化…",
+					showNotes: false,
+					bookmarks: [],
+					selections: [],
+					library: [],
+					toast: { show: false, text: "", warn: false },
+
+					fontOptions: FONT_OPTIONS,
+					fontSizeOptions: FONT_SIZE_OPTIONS,
+					lineHeightOptions: LINE_HEIGHT_OPTIONS,
+					paraGapOptions: PARA_GAP_OPTIONS,
+					indentOptions: INDENT_OPTIONS,
+
+					appName: APP_NAME,
+					appVersion: APP_VERSION,
+					appSlogan: APP_SLOGAN,
+					originalAuthor: ORIGINAL_AUTHOR,
+					originalRepo: ORIGINAL_REPO,
+					maintainer: MAINTAINER,
+					maintainerUrl: MAINTAINER_URL,
+					projectUrl: PROJECT_URL,
+					projectUrlPlaceholder: PROJECT_URL_PLACEHOLDER,
+					licenseText: LICENSE_TEXT,
+				},
+
+				computed: {
+					percentText() {
+						return Number(this.percent || 0).toFixed(2);
+					},
+					percentBarWidth() {
+						return clamp(Number(this.percent || 0), 0, 100) + "%";
+					},
+					pubLine() {
+						const parts = [];
+						if (this.book.publisher) parts.push(this.book.publisher);
+						if (this.book.city) parts.push(this.book.city);
+						if (this.book.year) parts.push(this.book.year);
+						return parts.join(" · ");
+					},
+					genreText() {
+						return this.book.genres.map((g) => g.label).join("、");
+					},
+					readStyle() {
+						const o = this.options;
+						return {
+							"--read-size": o.fontSize + "px",
+							"--read-family": o.fontFamily,
+							"--read-fg": o.color,
+							"--read-bg": o.background,
+							"--read-link": o.links,
+							"--read-line": String(o.lineIndent),
+							"--read-indent": o.textIndent + "em",
+							"--read-para": o.paraIndent + "em",
+							"--read-align": o.textAlign,
+							"--figure-bg": o.figure,
+						};
+					},
+				},
+
+				watch: {
+					"book.main"() {
+						this.$nextTick(() => {
+							this.rebuildCache();
+							this.applyMergeDialogues();
+						});
+					},
+					options: {
+						deep: true,
+						handler() {
+							store.set(STORAGE_KEYS.options, this.options);
+						},
+					},
+				},
+
+				mounted() {
+					this.loadOptions();
+					this.loadLibrary();
+					this.rebuildCache();
+					this.bindEvents();
+					this.bootstrap();
+				},
+
+				beforeDestroy() {
+					this.unbindEvents();
+				},
+
+				methods: {
+					/* ── 初始化 ──────────────────────────────────── */
+
+					loadOptions() {
+						const saved = store.get(STORAGE_KEYS.options, null);
+						if (!saved || typeof saved !== "object") return;
+
+						const merged = Object.assign({}, DEFAULT_OPTIONS);
+						const colorRe = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+						const safeColor = (value, fallback) => (typeof value === "string" && colorRe.test(value) ? value : fallback);
+
+						Object.keys(DEFAULT_OPTIONS).forEach((key) => {
+							if (saved[key] === undefined || saved[key] === null) return;
+							if (OPTION_LIMITS[key]) {
+								const n = Number(saved[key]);
+								if (OPTION_LIMITS[key].indexOf(n) !== -1) merged[key] = n;
+								return;
+							}
+							merged[key] = saved[key];
+						});
+
+						// 颜色与字体白名单校验，阻断通过 localStorage 注入样式
+						merged.color = safeColor(saved.color, DEFAULT_OPTIONS.color);
+						merged.background = safeColor(saved.background, DEFAULT_OPTIONS.background);
+						merged.links = safeColor(saved.links, DEFAULT_OPTIONS.links);
+						if (!FONT_OPTIONS.some((f) => f.value === merged.fontFamily)) {
+							merged.fontFamily = DEFAULT_OPTIONS.fontFamily;
+						}
+						if (merged.textAlign !== "left" && merged.textAlign !== "justify") merged.textAlign = "left";
+						if (merged.theme !== "custom" && !/^#[0-9a-fA-F]{3,8}\/#[0-9a-fA-F]{3,8}\/#[0-9a-fA-F]{3,8}$/.test(String(merged.theme))) {
+							merged.theme = DEFAULT_OPTIONS.theme;
+						}
+						merged.dark = !!merged.dark;
+						merged.pin = !!merged.pin;
+						merged.mergeDialogues = !!merged.mergeDialogues;
+						if (merged.figure !== "white") merged.figure = "transparent";
+						if (typeof merged.tab !== "number" || [1, 2, 3, 4, 5].indexOf(merged.tab) === -1) merged.tab = 1;
+
+						this.options = merged;
+						this.onThemeChange();
+					},
+
+					loadLibrary() {
+						const lib = store.get(STORAGE_KEYS.library, []);
+						this.library = Array.isArray(lib) ? lib.filter((b) => b && b.hash) : [];
+					},
+
+					bindEvents() {
+						this._onScroll = () => this.onScroll();
+						this._onKeyDown = (e) => this.onKeyDown(e);
+						this._onDragOver = (e) => {
+							e.preventDefault();
+						};
+						this._onDrop = (e) => this.onDrop(e);
+						this._onResize = () => this.onViewportResize();
+
+						window.addEventListener("scroll", this._onScroll, { passive: true });
+						window.addEventListener("keydown", this._onKeyDown);
+						window.addEventListener("dragover", this._onDragOver);
+						window.addEventListener("drop", this._onDrop);
+						window.addEventListener("resize", this._onResize);
+
+						if (window.ResizeObserver) {
+							this._observer = new ResizeObserver(() => this.onLayoutChanged());
+							const page = this.$refs.page;
+							if (page) this._observer.observe(page);
+						}
+
+						if (document.fonts && document.fonts.addEventListener) {
+							this._onFontsDone = () => this.onLayoutChanged(true);
+							document.fonts.addEventListener("loadingdone", this._onFontsDone);
+						}
+					},
+
+					unbindEvents() {
+						window.removeEventListener("scroll", this._onScroll);
+						window.removeEventListener("keydown", this._onKeyDown);
+						window.removeEventListener("dragover", this._onDragOver);
+						window.removeEventListener("drop", this._onDrop);
+						window.removeEventListener("resize", this._onResize);
+						if (this._observer) this._observer.disconnect();
+						if (document.fonts && this._onFontsDone) document.fonts.removeEventListener("loadingdone", this._onFontsDone);
+						clearTimeout(this._saveTimer);
+						clearTimeout(this._toastTimer);
+					},
+
+					async bootstrap() {
+						const currentHash = store.get(STORAGE_KEYS.current, null);
+						if (currentHash) {
+							const books = store.get(STORAGE_KEYS.books, {});
+							if (books && books[currentHash]) {
+								await this.activateBook(books[currentHash]);
+								return;
+							}
+						}
+						this.loading = false;
+					},
+
+					/* ── 提示 ────────────────────────────────────── */
+
+					notify(text, warn) {
+						this.toast.text = String(text);
+						this.toast.warn = !!warn;
+						this.toast.show = true;
+						clearTimeout(this._toastTimer);
+						this._toastTimer = setTimeout(() => {
+							this.toast.show = false;
+						}, 2600);
+					},
+
+					/* ── 打开与解析 ──────────────────────────────── */
+
+					open() {
+						const input = document.createElement("input");
+						input.type = "file";
+						input.accept = ".fb2,application/x-fictionbook+xml,text/xml";
+						input.multiple = true;
+						input.style.display = "none";
+						document.body.appendChild(input);
+						input.addEventListener("change", () => {
+							const files = Array.prototype.slice.call(input.files || []);
+							input.remove();
+							if (files.length) this.importFiles(files);
+						});
+						input.click();
+					},
+
+					onDrop(event) {
+						event.preventDefault();
+						const files = Array.prototype.slice.call((event.dataTransfer && event.dataTransfer.files) || []);
+						if (!files.length) return;
+						const fb2 = files.filter((f) => /\.fb2$/i.test(f.name));
+						if (!fb2.length) {
+							this.notify("只支持 .fb2 格式的电子书", true);
+							return;
+						}
+						this.importFiles(fb2);
+					},
+
+					async importFiles(files) {
+						this.loading = true;
+						const total = files.length;
+						let ok = 0;
+						const failures = [];
+
+						for (let i = 0; i < total; i++) {
+							const file = files[i];
+							this.loadingText = total > 1 ? "正在解析 " + (i + 1) + "/" + total + "：" + file.name : "正在解析：" + file.name;
+							await nextFrame();
+							try {
+								const buffer = await this.readFile(file);
+								await this.importBuffer(buffer, file.name);
+								ok += 1;
+							} catch (err) {
+								failures.push(file.name + "（" + (err && err.message ? err.message : "未知错误") + "）");
+							}
+						}
+
+						this.loading = false;
+						if (failures.length) {
+							this.notify("有 " + failures.length + " 本书导入失败：" + failures[0], true);
+						} else if (ok > 1) {
+							this.notify("已成功导入 " + ok + " 本书");
+						}
+					},
+
+					readFile(file) {
+						return new Promise((resolve, reject) => {
+							const reader = new FileReader();
+							reader.onload = () => resolve(reader.result);
+							reader.onerror = () => reject(new Error("文件读取失败"));
+							reader.readAsArrayBuffer(file);
+						});
+					},
+
+					async importBuffer(buffer, fileName) {
+						if (!buffer || !buffer.byteLength) throw new Error("文件为空");
+
+						const parsed = parseFb2Buffer(buffer);
+						if (!parsed.main) throw new Error("未找到正文内容");
+						if (fileName) parsed.fileName = fileName;
+
+						// 稳定标识 + 碰撞检测
+						const signature = fnv1a([parsed.title, parsed.authorText, parsed.main.length, parsed.notes.length, parsed.docId || ""].join("\u0000"));
+						const books = store.get(STORAGE_KEYS.books, {}) || {};
+						const legacyKey = String(legacyHashCode(parsed.title));
+
+						let hash = signature;
+						// 升级兼容：若该书在旧版本中存在（旧标识 = 标题的 Java 散列），沿用旧标识，
+						// 这样升级前的阅读进度、书签与摘录可以继续命中，不会丢失。
+						const progressAll = this.readAllProgress();
+						if (books[legacyKey] || progressAll[legacyKey]) {
+							hash = legacyKey;
+						} else {
+							let guard = 0;
+							while (books[hash] && books[hash].title !== parsed.title && guard < 20) {
+								guard += 1;
+								hash = signature + "-" + guard;
+							}
+						}
+						parsed.hash = hash;
+
+						await this.activateBook(parsed, true);
+					},
+
+					/* ── 书籍激活与持久化 ────────────────────────── */
+
+					async activateBook(bookData, isNew) {
+						this.loading = true;
+						this.loadingText = "正在载入书籍…";
+						this.renderToken = (this.renderToken || 0) + 1;
+						const token = this.renderToken;
+
+						// 切书前保存当前书进度
+						if (this.book.hash && this.book.hash !== bookData.hash) {
+							this.persistProgress(true);
+						}
+
+						const normalized = Object.assign(createEmptyBook(), bookData);
+						normalized.genres = Array.isArray(normalized.genres) ? normalized.genres : [];
+						normalized.chapters = Array.isArray(normalized.chapters) ? normalized.chapters : [];
+						normalized.authors = Array.isArray(normalized.authors) ? normalized.authors : [];
+						normalized.langLabel = normalized.langLabel || "";
+						normalized.authorText = normalized.authorText || (normalized.authors || []).join("、");
+						normalized.chapterCount = normalized.chapterCount || normalized.chapters.length;
+
+						this.book = normalized;
+						store.set(STORAGE_KEYS.current, normalized.hash);
+
+						await this.$nextTick();
+						if (token !== this.renderToken) return;
+
+						this.rebuildCache();
+						this.attachObserver();
+						this.loadBookmarks();
+						this.loadSelections();
+						this.applyMergeDialogues();
+
+						await this.restorePosition();
+						if (token !== this.renderToken) return;
+
+						this.loading = false;
+						await this.persistBook(normalized, isNew);
+						this.refreshLibraryEntry(normalized);
+					},
+
+					/** 持久化书籍正文（配额不足时降级为仅保存元数据） */
+					async persistBook(bookData, isNew) {
+						if (!isNew) return;
+						const books = store.get(STORAGE_KEYS.books, {}) || {};
+						books[bookData.hash] = bookData;
+						let saved = store.set(STORAGE_KEYS.books, books);
+
+						if (!saved) {
+							// 配额不足：尝试去掉封面等大字段再存一次
+							const lean = Object.assign({}, bookData, { cover: "" });
+							books[bookData.hash] = lean;
+							saved = store.set(STORAGE_KEYS.books, books);
+						}
+
+						if (!saved) {
+							this.notify("浏览器存储空间不足，本书正文未能缓存；本次阅读进度仍会保存，刷新后需重新导入该文件。", true);
+						}
+					},
+
+					refreshLibraryEntry(bookData) {
+						let library = store.get(STORAGE_KEYS.library, []);
+						if (!Array.isArray(library)) library = [];
+
+						const existing = library.find((b) => b.hash === bookData.hash);
+						if (existing) {
+							existing.title = bookData.title;
+							existing.author = bookData.authorText;
+							if (bookData.cover) existing.cover = bookData.cover;
+						} else {
+							library.push({
+								hash: bookData.hash,
+								title: bookData.title,
+								author: bookData.authorText,
+								cover: bookData.cover,
+								added: Date.now(),
+							});
+						}
+
+						library.forEach((item) => {
+							const progress = this.readAllProgress()[item.hash];
+							item.percent = progress && typeof progress.percent === "number" ? Math.round(progress.percent) : null;
+						});
+
+						if (!store.set(STORAGE_KEYS.library, library)) {
+							// 封面太大导致超限：去掉封面再存
+							library.forEach((item) => delete item.cover);
+							store.set(STORAGE_KEYS.library, library);
+							this.notify("存储空间紧张，书架封面已精简显示。", true);
+						}
+
+						this.library = library;
+					},
+
+					async loadBook(hash) {
+						if (hash === this.book.hash) return;
+						const books = store.get(STORAGE_KEYS.books, {}) || {};
+						const data = books[hash];
+						if (!data) {
+							this.notify("该书的正文缓存已丢失，请重新导入原文件。", true);
+							return;
+						}
+						await this.activateBook(data, false);
+					},
+
+					removeBook(hash) {
+						const entry = this.library.find((b) => b.hash === hash);
+						const name = entry && entry.title ? entry.title : "这本书";
+						if (!window.confirm("确定删除《" + name + "》吗？\n相关阅读进度、书签与摘录将一并清除，且无法恢复。")) return;
+
+						const books = store.get(STORAGE_KEYS.books, {}) || {};
+						delete books[hash];
+						store.set(STORAGE_KEYS.books, books);
+
+						const progress = this.readAllProgress();
+						delete progress[hash];
+						store.set(STORAGE_KEYS.progress, progress);
+
+						const allBookmarks = store.get(STORAGE_KEYS.bookmarks, {}) || {};
+						delete allBookmarks[hash];
+						store.set(STORAGE_KEYS.bookmarks, allBookmarks);
+
+						const allSelections = store.get(STORAGE_KEYS.selections, {}) || {};
+						delete allSelections[hash];
+						store.set(STORAGE_KEYS.selections, allSelections);
+
+						this.library = this.library.filter((b) => b.hash !== hash);
+						store.set(STORAGE_KEYS.library, this.library);
+
+						if (this.book.hash === hash) {
+							this.book = createEmptyBook();
+							this.bookmarks = [];
+							this.selections = [];
+							this.percent = 0;
+							this.currentChapter = -1;
+							this.rebuildCache();
+							store.remove(STORAGE_KEYS.current);
+						}
+
+						this.notify("已删除《" + name + "》");
+					},
+
+					/* ── 缓存与布局 ──────────────────────────────── */
+
+					rebuildCache() {
+						const page = this.$refs.page;
+						this._page = page || null;
+						this._anchors = page ? Array.prototype.slice.call(page.querySelectorAll(".mark")) : [];
+						this._marks = page ? Array.prototype.slice.call(page.querySelectorAll("p.mark")) : [];
+						this._chapterNodes = page ? Array.prototype.slice.call(page.querySelectorAll("[data-chapter]")) : [];
+						this._anchorTops = null;
+						this._markTops = null;
+					},
+
+					attachObserver() {
+						if (!this._observer) return;
+						this._observer.disconnect();
+						const page = this.$refs.page;
+						if (page) this._observer.observe(page);
+					},
+
+					/** 计算并缓存锚点的文档绝对坐标（仅在失效时重建，避免逐帧 getBoundingClientRect） */
+					buildAnchorTops() {
+						const offset = getScrollTop();
+						this._anchorTops = this._anchors.map((el) => {
+							const rect = el.getBoundingClientRect();
+							return { top: rect.top + offset, height: rect.height };
+						});
+					},
+
+					buildMarkTops() {
+						const offset = getScrollTop();
+						this._markTops = this._marks.map((el) => {
+							const rect = el.getBoundingClientRect();
+							return { top: rect.top + offset, height: rect.height };
+						});
+					},
+
+					invalidateTops() {
+						this._anchorTops = null;
+						this._markTops = null;
+					},
+
+					/**
+					 * 布局发生变化（字体加载完成、图片解码完成、窗口缩放、字号调整）时的处理：
+					 * 用「锚点元素 + 相对视口偏移」把阅读位置钉住，消除字体替换造成的视觉跳动与进度漂移。
+					 */
+					async onLayoutChanged(isFontEvent) {
+						if (this.restoring || this._layoutBusy) return;
+						if (!this.book.main) return;
+
+						this._layoutBusy = true;
+						try {
+							this.invalidateTops();
+							const anchor = this.lastAnchor;
+
+							if (anchor && anchor.el && document.contains(anchor.el)) {
+								const rect = anchor.el.getBoundingClientRect();
+								const target = rect.top + getScrollTop() - anchor.delta;
+								window.scrollTo({ top: target, behavior: "auto" });
+								this.invalidateTops();
+							}
+
+							const next = this.computePercent();
+							if (Math.abs(next - this.percent) >= 0.005) this.percent = next;
+							this.updateCurrentChapter();
+						} finally {
+							this._layoutBusy = false;
+						}
+					},
+
+					onViewportResize() {
+						this.invalidateTops();
+						this.onLayoutChanged(false);
+					},
+
+					/* ── 进度：读取 / 计算 / 还原 / 保存 ─────────── */
+
+					readAllProgress() {
+						const data = store.get(STORAGE_KEYS.progress, {});
+						return data && typeof data === "object" ? data : {};
+					},
+
+					/** 兼容旧版：旧数据是裸数字（段落索引），新数据是对象 */
+					getSavedProgress(hash) {
+						const all = this.readAllProgress();
+						const value = all[hash];
+						if (value == null) return null;
+						if (typeof value === "number") {
+							return { v: 1, anchor: value, intra: 0, percent: null };
+						}
+						if (typeof value === "object") {
+							return {
+								v: value.v || 2,
+								anchor: typeof value.anchor === "number" ? value.anchor : 0,
+								intra: typeof value.intra === "number" ? clamp(value.intra, 0, 1) : 0,
+								percent: typeof value.percent === "number" ? value.percent : null,
+							};
+						}
+						return null;
+					},
+
+					computePercent() {
+						const max = getMaxScroll();
+						if (max <= 0) return 100;
+						const ratio = clamp(getScrollTop() / max, 0, 1);
+						return Math.round(ratio * 10000) / 100;
+					},
+
+					/**
+					 * 还原阅读位置。
+					 * 关键点：必须等字体与图片加载完成、文档高度稳定后再定位，
+					 * 否则记录的是「字体未就绪时」的错误坐标，刷新后必然漂移。
+					 */
+					async restorePosition() {
+						const token = this.renderToken;
+						this.restoring = true;
+						this.loadingText = "正在还原阅读进度…";
+
+						try {
+							await this.$nextTick();
+							await waitForFonts(4000);
+							await waitForImages(this._page, 8000);
+							await waitForStableHeight(2500);
+							if (token !== this.renderToken) return;
+
+							const saved = this.getSavedProgress(this.book.hash);
+							this.invalidateTops();
+
+							if (saved) {
+								const anchors = this._anchors;
+								let target = 0;
+
+								if (anchors.length) {
+									const index = clamp(Math.floor(saved.anchor || 0), 0, anchors.length - 1);
+									const el = anchors[index];
+									const rect = el.getBoundingClientRect();
+									const absTop = rect.top + getScrollTop();
+									// 锚点内部按比例定位，字体变化时也能落在段落的同一相对位置
+									target = absTop + clamp(saved.intra || 0, 0, 1) * rect.height;
+								} else if (typeof saved.percent === "number") {
+									target = (clamp(saved.percent, 0, 100) / 100) * getMaxScroll();
+								}
+
+								window.scrollTo({ top: Math.max(0, Math.round(target)), behavior: "auto" });
+							} else {
+								window.scrollTo({ top: 0, behavior: "auto" });
+							}
+
+							// 定位后重新等待，确保滚动落点在同一稳定布局上
+							await waitForStableHeight(1200);
+							if (token !== this.renderToken) return;
+
+							this.invalidateTops();
+							this.percent = this.computePercent();
+							this.updateCurrentChapter();
+							this.trackAnchor();
+							this.applyBookmarkMarks();
+						} finally {
+							if (token === this.renderToken) {
+								// 吞掉程序滚动产生的 scroll 事件，避免污染进度
+								clearTimeout(this._restoreRelease);
+								this._restoreRelease = setTimeout(() => {
+									this.restoring = false;
+								}, 220);
+							}
+						}
+					},
+
+					/** 记录当前视口顶部所在的锚点，用于布局变化时位置钉住 */
+					trackAnchor() {
+						if (!this._anchors.length) {
+							this.lastAnchor = null;
+							return;
+						}
+						if (!this._anchorTops) this.buildAnchorTops();
+
+						const top = getScrollTop();
+						let index = 0;
+						for (let i = 0; i < this._anchorTops.length; i++) {
+							if (this._anchorTops[i].top <= top + 1) index = i;
+							else break;
+						}
+						const info = this._anchorTops[index];
+						if (!info) return;
+						this.lastAnchor = { el: this._anchors[index], delta: info.top - top };
+					},
+
+					scheduleSave() {
+						clearTimeout(this._saveTimer);
+						this._saveTimer = setTimeout(() => this.persistProgress(false), 320);
+					},
+
+					persistProgress(immediate) {
+						if (!this.book.hash) return;
+						if (this._anchors.length && !this._anchorTops) this.buildAnchorTops();
+
+						const top = getScrollTop();
+						let anchor = 0;
+						let intra = 0;
+
+						if (this._anchorTops && this._anchorTops.length) {
+							let index = 0;
+							for (let i = 0; i < this._anchorTops.length; i++) {
+								if (this._anchorTops[i].top <= top + 1) index = i;
+								else break;
+							}
+							anchor = index;
+							const info = this._anchorTops[index];
+							if (info && info.height > 0) intra = clamp((top - info.top) / info.height, 0, 1);
+						}
+
+						const percent = this.computePercent();
+						const all = this.readAllProgress();
+						all[this.book.hash] = {
+							v: 2,
+							anchor: anchor,
+							intra: Math.round(intra * 1000) / 1000,
+							percent: percent,
+							at: Date.now(),
+						};
+						store.set(STORAGE_KEYS.progress, all);
+					},
+
+					/* ── 滚动与章节 ──────────────────────────────── */
+
+					onScroll() {
+						if (this.restoring) return;
+						this.hideNotes();
+						this.invalidateTops();
+
+						const next = this.computePercent();
+						if (Math.abs(next - this.percent) >= 0.005) this.percent = next;
+
+						this.updateCurrentChapter();
+						this.trackAnchor();
+						this.scheduleSave();
+					},
+
+					updateCurrentChapter() {
+						const nodes = this._chapterNodes;
+						if (!nodes || !nodes.length) {
+							if (this.currentChapter !== -1) this.currentChapter = -1;
+							return;
+						}
+						if (!this._chapterTops || this._chapterTops.length !== nodes.length) {
+							const offset = getScrollTop();
+							this._chapterTops = nodes.map((el) => el.getBoundingClientRect().top + offset);
+						}
+
+						const top = getScrollTop() + (this.options.fontSize || 16) * 1.2;
+						let index = -1;
+						for (let i = 0; i < this._chapterTops.length; i++) {
+							if (this._chapterTops[i] <= top) index = i;
+							else break;
+						}
+						if (index !== this.currentChapter) this.currentChapter = index;
+					},
+
+					goChapter(index) {
+						const node = this._chapterNodes[index];
+						if (!node) return;
+						this.currentChapter = index;
+						this.scrollToNode(node);
+					},
+
+					goBookmark(number) {
+						const marks = this._marks;
+						if (!marks || !marks.length) return;
+						const node = marks[number];
+						if (!node) return;
+						this.scrollToNode(node);
+					},
+
+					goSelection(markHash) {
+						if (!this._page) return;
+						const node = this._page.querySelector("." + cssEscape(markHash));
+						if (node) this.scrollToNode(node);
+					},
+
+					/** 统一滚动入口：滚动后立即同步锚点状态，避免记录到过期坐标 */
+					scrollToNode(node) {
+						if (!node) return;
+						this.restoring = true;
+						const rect = node.getBoundingClientRect();
+						const target = rect.top + getScrollTop() - 2;
+						window.scrollTo({ top: Math.max(0, Math.round(target)), behavior: "auto" });
+						this.invalidateTops();
+						this.$nextTick(() => {
+							this.percent = this.computePercent();
+							this.updateCurrentChapter();
+							this.trackAnchor();
+							this.persistProgress(true);
+							setTimeout(() => {
+								this.restoring = false;
+							}, 160);
+						});
+					},
+
+					/* ── 书签 ────────────────────────────────────── */
+
+					loadBookmarks() {
+						const all = store.get(STORAGE_KEYS.bookmarks, {}) || {};
+						const list = all[this.book.hash];
+						this.bookmarks = Array.isArray(list) ? list.filter((b) => b && typeof b.number === "number") : [];
+					},
+
+					saveBookmarks() {
+						if (!this.book.hash) return;
+						const all = store.get(STORAGE_KEYS.bookmarks, {}) || {};
+						all[this.book.hash] = this.bookmarks;
+						store.set(STORAGE_KEYS.bookmarks, all);
+					},
+
+					applyBookmarkMarks() {
+						const marks = this._marks;
+						if (!marks) return;
+						marks.forEach((el) => el.classList.remove("checked"));
+						this.bookmarks.forEach((bookmark) => {
+							const el = marks[bookmark.number];
+							if (el) el.classList.add("checked");
+						});
+					},
+
+					remBookmark(bookmark) {
+						const marks = this._marks;
+						const el = marks && marks[bookmark.number];
+						if (el) el.classList.remove("checked");
+						this.bookmarks = this.bookmarks.filter((b) => b.number !== bookmark.number);
+						this.saveBookmarks();
+					},
+
+					onPageMouseUp(event) {
+						const selection = window.getSelection();
+						if (selection && selection.type === "Range" && selection.toString().trim().length > 0) return;
+
+						const target = event.target;
+						if (!target || target.nodeName !== "P" || !target.classList.contains("mark")) return;
+
+						const marks = this._marks;
+						const index = marks.indexOf(target);
+						if (index === -1) return;
+
+						const existing = this.bookmarks.findIndex((b) => b.number === index);
+						if (existing !== -1) {
+							target.classList.remove("checked");
+							this.bookmarks.splice(existing, 1);
+							this.notify("已移除书签");
+						} else {
+							target.classList.add("checked");
+							this.bookmarks.push({ number: index, title: this.bookmarkTitle(target) });
+							this.notify("已添加书签");
+						}
+
+						this.bookmarks.sort((a, b) => a.number - b.number);
+						this.saveBookmarks();
+					},
+
+					bookmarkTitle(node) {
+						const section = node.closest("section");
+						if (!section) return "";
+						const title = section.querySelector(".title p:last-child");
+						const text = title ? String(title.textContent || "").trim() : "";
+						return text.slice(0, 60);
+					},
+
+					/* ── 摘录 ────────────────────────────────────── */
+
+					loadSelections() {
+						const all = store.get(STORAGE_KEYS.selections, {}) || {};
+						const list = all[this.book.hash];
+						this.selections = Array.isArray(list) ? list.filter((s) => s && s.text && s.hash) : [];
+
+						this.$nextTick(() => {
+							const page = this.$refs.page;
+							if (page && window.Mark) {
+								this.mark = new window.Mark(page);
+								if (this.selections.length) this.paintSelections();
+							}
+						});
+					},
+
+					saveSelections() {
+						if (!this.book.hash) return;
+						const all = store.get(STORAGE_KEYS.selections, {}) || {};
+						all[this.book.hash] = this.selections;
+						store.set(STORAGE_KEYS.selections, all);
+					},
+
+					paintSelections() {
+						if (!this.mark) return;
+						this.mark.unmark();
+						this.selections.forEach((selection) => {
+							try {
+								this.mark.mark(selection.text, {
+									caseSensitive: true,
+									acrossElements: true,
+									separateWordSearch: false,
+									className: selection.hash,
+									exclude: [".selectBtn"],
+								});
+							} catch (err) {
+								/* 单条摘录失败不影响其他 */
+							}
+						});
+					},
+
+					remSelection(selection) {
+						this.selections = this.selections.filter((s) => s.hash !== selection.hash);
+						this.saveSelections();
+						if (this.mark) {
+							this.paintSelections();
+						}
+					},
+
+					/** 选中文本后在段末投放「添加摘录」按钮 */
+					onSelectionChange() {
+						if (!this._page) return;
+						Array.prototype.slice.call(document.querySelectorAll(".selectBtn")).forEach((btn) => btn.remove());
+
+						const selection = window.getSelection();
+						if (!selection || selection.type !== "Range") return;
+						if (!selection.rangeCount) return;
+
+						let text = selection.toString().replace(/[\r\n]+/g, " ").trim();
+						if (text.length < 2 || text.length > 800) return;
+						if (!this._page.contains(selection.anchorNode) || !this._page.contains(selection.focusNode)) return;
+
+						const focus = selection.focusNode;
+						const element = focus.nodeType === 1 ? focus : focus.parentNode;
+						const paragraph = element && element.closest ? element.closest("p") : null;
+						if (!paragraph || !paragraph.classList.contains("mark")) return;
+
+						const button = document.createElement("button");
+						button.type = "button";
+						button.className = "selectBtn";
+						button.title = "添加为摘录";
+						button.innerHTML = "<svg class='icon'><use xlink:href='#icon-highlight'></use></svg>";
+						button.addEventListener("click", (e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							const markHash = "m" + fnv1a(text);
+							if (!this.selections.some((s) => s.hash === markHash)) {
+								this.selections.push({ hash: markHash, text: text, at: Date.now() });
+								this.saveSelections();
+								this.paintSelections();
+								this.notify("已添加摘录");
+							}
+							selection.removeAllRanges();
+							button.remove();
+						});
+						paragraph.appendChild(button);
+					},
+
+					/* ── 脚注与链接 ──────────────────────────────── */
+
+					onPageClick(event) {
+						const link = event.target.closest("a");
+						if (!link) return;
+						const href = link.getAttribute("href") || "";
+						if (href.charAt(0) !== "#") return;
+						event.preventDefault();
+						this.openNote(href.slice(1));
+					},
+
+					/** 打开脚注：定位到注释区并高亮对应条目 */
+					openNote(id) {
+						if (!id) return;
+						const notesRoot = this.$refs.notes;
+						const target = notesRoot && notesRoot.querySelector("#" + cssEscape(id));
+						if (!target) {
+							this.notify("该注释不在本书中", true);
+							return;
+						}
+						this.showNotes = true;
+						this.$nextTick(() => {
+							target.scrollIntoView({ block: "center", behavior: "auto" });
+							target.classList.add("note-focus");
+							setTimeout(() => target.classList.remove("note-focus"), 1200);
+						});
+					},
+
+					hideNotes() {
+						this.showNotes = false;
+					},
+
+					/* ── 选项处理 ────────────────────────────────── */
+
+					onThemeChange() {
+						const meta = document.querySelector('meta[name="theme-color"]');
+						if (meta) meta.setAttribute("content", this.options.dark ? "#222" : "#eee");
+					},
+
+					onPaletteChange(event) {
+						const value = event.target.value;
+						if (value === "custom") return;
+						const parts = value.split("/");
+						this.options.color = parts[0];
+						this.options.background = parts[1];
+						this.options.links = parts[2];
+					},
+
+					onFigureToggle(event) {
+						this.options.figure = event.target.checked ? "white" : "transparent";
+					},
+
+					onInvalidate() {
+						/* 颜色通过 CSS 变量即时生效，无需额外处理 */
+					},
+
+					/**
+					 * 字号/字体/行距变化会改变整本书的高度。
+					 * 先记录锚点，再等布局稳定后把阅读位置钉回去，避免「换个字号就跳章节」。
+					 */
+					async onTypographyChange(event) {
+						if (event && event.preventDefault) event.preventDefault();
+						const anchor = this.lastAnchor;
+						const savedNode = anchor && anchor.el && document.contains(anchor.el) ? { el: anchor.el, delta: anchor.delta } : null;
+
+						await this.$nextTick();
+						this.invalidateTops();
+						this._chapterTops = null;
+
+						await waitForStableHeight(1500);
+
+						if (savedNode && document.contains(savedNode.el)) {
+							const rect = savedNode.el.getBoundingClientRect();
+							window.scrollTo({ top: Math.max(0, Math.round(rect.top + getScrollTop() - savedNode.delta)), behavior: "auto" });
+							await nextFrame();
+						}
+
+						this.invalidateTops();
+						this._chapterTops = null;
+						this.percent = this.computePercent();
+						this.updateCurrentChapter();
+						this.trackAnchor();
+						this.persistProgress(true);
+					},
+
+					/** 合并连续对话：给相邻的对话段落加负边距类 */
+					applyMergeDialogues() {
+						const page = this.$refs.page;
+						if (!page) return;
+						const paragraphs = page.querySelectorAll("p.dialogue");
+						for (let i = 0; i < paragraphs.length; i++) {
+							paragraphs[i].classList.remove("merged");
+							if (!this.options.mergeDialogues) continue;
+							const prev = paragraphs[i].previousElementSibling;
+							if (prev && prev.classList && prev.classList.contains("dialogue")) {
+								paragraphs[i].classList.add("merged");
+							}
+						}
+					},
+
+					onKeyDown(event) {
+						if (event.key === "Escape" && this.showNotes) {
+							this.hideNotes();
+							return;
+						}
+						if (event.ctrlKey && (event.key === "o" || event.key === "O")) {
+							event.preventDefault();
+							this.open();
+						}
+					},
+				},
+			});
+
+			/* 选区变化监听（Vue 实例内部方法，挂载后绑定） */
+			document.addEventListener("selectionchange", () => {
+				app.onSelectionChange();
+			});
+
+			/* 便于调试与自动化测试访问实例 */
+			window.app = app;
+
+			/* 首屏字体就绪后再校准一次位置与进度 */
+			if (document.fonts && document.fonts.ready) {
+				document.fonts.ready
+					.then(() => {
+						if (!app._layoutBusy) app.onLayoutChanged(true);
+					})
+					.catch(() => {});
+			}
+		</script>
+	</body>
+</html>

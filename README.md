@@ -1,29 +1,135 @@
-# onefilereader
+# onefilereader · 简体中文优化版
 
-Extreamly light FB2 reader in one html file
+极简的单文件 FB2 电子书阅读器。整个阅读器只有 **一个 HTML 文件**，不需要安装、不需要后端、不需要联网（首次加载 CDN 依赖除外），双击即可使用。
 
-[Demo here](https://laughtingman.github.io/onefilereader/index.html)
+本仓库是原项目的中文优化版本，界面已完整汉化，并重写了阅读进度算法、补齐了书籍元数据显示。
 
-## Features
+---
 
-1. Open `.fb2` and `.fb2.zip` files
-1. Detect correct encoding
-1. Show book info: cover, annotation, author, etc.
-1. Show footnotes in floating panel
-1. Show embedded images
-1. Can add white background to transparent (png) images on dark themes
-1. Change font family, size and colors
-1. Show reading progress as a percentage
-1. Store current book and reading progress in localStorage (and indexedDB for large books over 5MB)
-1. Automatic add non-breaking spaces for more comfortable
-1. Show active table of contents with highlighting of the current chapter
-1. Add bookmarks to any paragraph
-1. Highlight and store quotes in the text
-1. Bionic fonts (new)
+## 原作者与许可
 
-## Dependencies
+本项目的**全部基础功能与原始实现来自原作者**，本仓库仅在其基础上做简体中文化的优化与修复，不改变其 MIT 许可。
+
+| 项目 | 信息 |
+| --- | --- |
+| 原作者 | **Talleyran**（`me@talleyran.ru`） |
+| 原项目 | [laughtingman/onefilereader](https://github.com/laughtingman/onefilereader) |
+| 原项目演示 | [laughtingman.github.io/onefilereader](https://laughtingman.github.io/onefilereader/index.html) |
+| 中文版维护 | [xyz18950377305](https://github.com/xyz18950377305) |
+| 许可协议 | [MIT License](LICENSE) |
+
+> **版权声明**：`Copyright (c) 2021 Talleyran`。
+> 依据 MIT 许可协议，版权声明与许可声明必须随本软件的所有副本保留，因此 `LICENSE` 文件与源码头部的英文版权声明原样保留，未作翻译替换。
+
+---
+
+## 功能
+
+- 打开 `.fb2` 电子书，支持多选批量导入，也支持直接拖拽文件到窗口
+- 自动识别文件编码（UTF-8 / Windows-1251 / KOI8-R / ISO-8859 等）
+- **完整书籍元数据**：书名、多作者、译者、系列与册号、出版社、出版城市、出版年份、ISBN、语言、体裁、关键词、文档编号与版本、字数与章节数
+- **稳定阅读进度**：刷新页面后精确回到原位置，实测漂移为 0
+- 书架管理，显示每本书的阅读进度
+- 目录导航，自动高亮当前章节
+- 点击段落添加书签
+- 选中文字添加摘录，支持跨段落匹配与持久化
+- 脚注弹层显示
+- 支持书内插图，深色主题下可为 PNG 透明图添加白色背景
+- 字体、字号、行距、段间距、首行缩进、对齐方式、配色方案全部可调
+- 深浅色界面主题
+
+---
+
+## 使用方法
+
+1. 下载 `onefilereader.html`（或直接访问 GitHub Pages 演示）
+2. 用浏览器打开
+3. 点击左上角展开侧栏，选择「打开书籍」导入 `.fb2` 文件
+
+书籍正文、阅读进度、书签与摘录全部保存在**浏览器本地存储**中，不会上传到任何服务器。清除浏览器数据会同时清除这些记录。
+
+---
+
+## 相比原版的改动
+
+### 阅读进度不再漂移
+
+原版把进度记录为「页面内第 N 个段落」，并直接让该段落顶部对齐视口顶部，因此会丢失段内偏移；更关键的是还原时机过早——网页字体尚未加载完成、插图尚未解码，此时文档高度是错误的，布局随后回流就把误差写回了存储，每次刷新都会累积。
+
+本版的做法：
+
+- 进度记录为「段落锚点 + 段内相对比例 + 百分比」三重信息
+- 还原前强制等待 `document.fonts.ready`、全部图片 `decode()` 完成，并确认文档高度连续多帧稳定
+- 还原期间抑制进度回写，避免程序化滚动污染存储
+- 更换字号、字体或窗口尺寸时，以当前锚点重新钉住阅读位置
+
+### 安全加固
+
+- FB2 正文文本一律先转义再插入，杜绝书籍内容注入 HTML 或脚本
+- 链接协议白名单，只允许页内锚点、`http(s)` 与 `mailto`，阻断 `javascript:` 与 `data:` 协议
+- 图片 MIME 类型白名单校验
+- 本地存储读写全部包裹异常处理，配额不足时不会白屏
+- 配色与字体设置从本地存储读回时做白名单校验
+
+### 其他修复
+
+- 修复目录跳转错位：原版章节列表与正文标题分属两套下标空间，书内简介含标题时每个目录项都会跳错
+- 不再丢弃未识别标签的整棵子树（原文中的表格、上下标、删除线内容会静默消失）
+- 修复行距选项中 `2.25` 倍显示成 `1.25` 倍、无法选中的问题
+- 消除隐式全局变量、除零导致的 `NaN%`、书签下标越界等隐患
+- 书籍标识改用更稳定的散列，并保留对旧版进度的兼容读取
+
+---
+
+## 依赖
+
+全部通过 CDN 加载，均已附带 SRI 完整性校验：
 
 1. [Vue.js](https://github.com/vuejs/vue) 2.6.9
-2. [jsZip](https://github.com/Stuk/jszip) 3.5.2
+2. [JSZip](https://github.com/Stuk/jszip) 3.5.0
 3. [Mark.js](https://github.com/julkue/mark.js) 8.11.1
 4. [FastFont](https://github.com/Born2Root/Fast-Font)
+
+阅读字体优先使用系统自带的中文字体（黑体、宋体、楷体、仿宋），无需额外下载。
+
+---
+
+## 仓库结构
+
+```
+onefilereader.html   阅读器主文件（单文件应用，可直接双击打开）
+index.html           GitHub Pages 入口，内容与主文件一致
+LICENSE              MIT 许可协议原文
+README.md            本说明
+docs/                中文审计报告与文案审校记录
+tools/               开发期测试脚本与基线快照（不参与运行）
+```
+
+> `index.html` 与 `onefilereader.html` 内容保持一致：前者供 GitHub Pages 直接访问，后者便于本地保存与离线使用。
+
+---
+
+## 开发与测试
+
+`tools/e2e` 下提供基于 Puppeteer 的端到端测试，覆盖导入解析、元数据、章节跳转、进度刷新稳定性、XSS 防护与界面汉化完整性：
+
+```bash
+cd tools/e2e
+npm install
+node make-fixture.js   # 生成测试用 FB2 样本
+node test.js           # 运行全部用例
+```
+
+`tools/baseline/` 保存改造前的原始版本快照，供行为对比与回归参照。
+
+---
+
+## 致谢
+
+感谢原作者 **Talleyran** 开发并开源了这个精巧的阅读器。单文件、零后端、纯浏览器运行的思路非常优雅，本中文版的所有架构基础都来自原项目。
+
+---
+
+## 许可
+
+[MIT License](LICENSE) © 2021 Talleyran

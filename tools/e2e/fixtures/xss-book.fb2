@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+  <description><title-info><book-title>XSS 测试</book-title><author><first-name>攻击者</first-name></author></title-info></description>
+  <body><section>
+    <title><p>攻击</p></title>
+    <p>&lt;img/src=x/onerror=window.__XSS1=1&gt;</p>
+    <p>&lt;script&gt;window.__XSS2=1&lt;/script&gt;</p>
+    <p><a l:href="javascript:window.__XSS3=1">点我</a></p>
+    <p><a l:href="  java&#9;script:window.__XSS4=1">混淆协议</a></p>
+    <p><a l:href="data:text/html,&lt;script&gt;window.__XSS5=1&lt;/script&gt;">data协议</a></p>
+    <p><image l:href="#evil"/></p>
+  </section></body>
+  <binary id="evil" content-type="image/svg+xml;x=&quot;&gt;&lt;script&gt;window.__XSS6=1&lt;/script&gt;">PHN2Zy8+</binary>
+</FictionBook>
